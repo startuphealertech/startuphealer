@@ -39,12 +39,33 @@ export const whatsappLink = (text: string = site.whatsappText) =>
 
 // Header navigation (desktop bar + mobile menu), in this order.
 // "Success Stories" → /success-stories (the old /testimonials URL 301-redirects there).
-export const mainNav = [
+// Items with `children` render a dropdown; `href` (optional for dropdowns) is the parent link itself.
+// `match` = extra path prefixes that mark the item active.
+export type NavItem = { name: string; href?: string; match?: string[]; children?: { name: string; href: string }[] };
+
+export const mainNav: NavItem[] = [
   { name: "Home", href: "/" },
-  { name: "About", href: "/about" },
-  { name: "Services", href: "/services" },
+  {
+    name: "Services",
+    href: "/services",
+    children: [
+      { name: "Start Your Business", href: "/services#start-your-business" },
+      { name: "Protect & Build Credibility", href: "/services#protect-and-build-credibility" },
+      { name: "Raise Funds & Grow", href: "/services#raise-funds-and-grow" },
+      { name: "Build Your Digital Presence", href: "/services#build-your-digital-presence" },
+    ],
+  },
+  { name: "About Us", href: "/about" },
   { name: "Success Stories", href: "/success-stories" },
-  { name: "FAQ", href: "/faq" },
+  {
+    name: "Resources",
+    match: ["/resources", "/faq"],
+    // No blog route exists yet — add { name: "Blog", href: "/blog" } here once it does.
+    children: [
+      { name: "Guides: Startup Checklist", href: "/resources/startup-checklist" },
+      { name: "FAQs", href: "/faq" },
+    ],
+  },
   { name: "Contact", href: "/contact" },
 ];
 

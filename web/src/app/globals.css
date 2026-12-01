@@ -12,6 +12,11 @@
   --color-leaf-500: #10b981;
   --color-leaf-600: #059669;
   --color-ink: #0f172a;
+  /* Dark navy secondary colour (Home page sections) */
+  --color-navy-700: #1e3a5f;
+  --color-navy-800: #132a4a;
+  --color-navy-900: #0b1f3a;
+  --font-hand: var(--font-caveat), "Segoe Script", cursive;
   --color-mist: #f3fbf9;
 
   --animate-float: float 6s ease-in-out infinite;
@@ -69,49 +74,73 @@ h1, h2, h3, h4 {
   background-image: linear-gradient(90deg, #06b6d4, #10b981, #22c55e);
 }
 
+/* ---- Design system: one size scale for every button, card and field ----
+   Buttons: 48px (default) / 40px (btn-sm), pill. Fields: 48px, 12px radius.
+   Cards: 16px radius, 1px border, soft two-layer shadow. */
+
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.5rem;
   border-radius: 9999px;
-  padding: 0.75rem 1.5rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  transition: all 200ms ease;
-  min-height: 44px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 150ms ease, filter 200ms ease;
+  &:active:not(:disabled) { transform: translateY(0) scale(0.98); }
   &:focus-visible { outline: 3px solid #67e8f9; outline-offset: 2px; }
   &:disabled { opacity: 0.6; cursor: not-allowed; }
 }
 
+/* Compact button. .btn.btn-sm (higher specificity) so it always beats .btn regardless of utility order. */
+@layer utilities {
+  .btn.btn-sm {
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+}
+
 @utility btn-primary {
   color: #fff;
-  background-image: linear-gradient(90deg, #06b6d4, #10b981, #22c55e);
-  box-shadow: 0 10px 25px -10px rgb(16 185 129 / 0.6);
-  &:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 14px 30px -10px rgb(16 185 129 / 0.7); }
+  background-image: linear-gradient(90deg, #06b6d4, #10b981);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 8px 20px -10px rgb(16 185 129 / 0.55);
+  &:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 12px 24px -10px rgb(16 185 129 / 0.6); }
 }
 
 @utility btn-outline {
   color: #0e7490;
   background: #fff;
-  border: 2px solid #67e8f9;
-  &:hover { background: #ecfeff; border-color: #06b6d4; }
+  border: 1px solid #a5f3fc;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  &:hover:not(:disabled) { background: #ecfeff; border-color: #06b6d4; }
 }
 
 @utility card {
   background: #fff;
-  border-radius: 1.25rem;
-  border: 1px solid #e2f3f1;
-  box-shadow: 0 10px 30px -18px rgb(15 23 42 / 0.25);
+  border-radius: 1rem;
+  border: 1px solid #e3eef0;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -14px rgb(15 23 42 / 0.16);
 }
 
 @utility input {
   width: 100%;
+  min-height: 3rem;
   border-radius: 0.75rem;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #fff;
-  padding: 0.75rem 1rem;
+  padding: 0.625rem 1rem;
   font-size: 1rem; /* 16px avoids iOS zoom */
+  line-height: 1.5;
+  color: #0f172a;
   transition: border-color 150ms, box-shadow 150ms;
+  &::placeholder { color: #94a3b8; }
+  &:hover { border-color: #94a3b8; }
   &:focus { outline: none; border-color: #06b6d4; box-shadow: 0 0 0 4px rgb(6 182 212 / 0.15); }
 }
 
@@ -209,6 +238,42 @@ h1, h2, h3, h4 {
 .cube .left { transform: rotateY(-90deg) translateZ(80px); }
 .cube .top { transform: rotateX(90deg) translateZ(80px); }
 .cube .bottom { transform: rotateX(-90deg) translateZ(80px); }
+
+/* Home-page certificate cube (CertificateCube adds .cube-scene--full; the About page cube is unchanged):
+   light-green edges with a subtle glow, and a true 360° turn on BOTH axes so all six faces —
+   including "Funding" on the bottom — come into view. The loop starts from an angled pose and
+   ends exactly one full turn later on each axis, so there is no jump and it never looks flat. */
+.cube-scene--full .cube { animation: cube-rotate-full 18s linear infinite; }
+.cube-scene--full .cube .face {
+  border: 1px solid #86efac; /* light green (green-300) */
+  box-shadow: 0 0 8px rgb(74 222 128 / 0.5), inset 0 0 6px rgb(74 222 128 / 0.22); /* subtle green glow */
+}
+@keyframes cube-rotate-full {
+  from { transform: rotateX(-20deg) rotateY(-30deg); }
+  to   { transform: rotateX(340deg) rotateY(330deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cube-scene--full .cube { animation: none; transform: rotateX(-20deg) rotateY(-30deg); }
+}
+
+/* Split-fade cube labels (About page: <CertificateCube splitFade />). Each character fades in and out with
+   a small stagger (--i = character index); only opacity/transform animate, so the layout never shifts.
+   Fully visible for most of each 4s cycle to stay readable while the cube rotates. */
+.cube .split-fade-char {
+  display: inline-block;
+  animation: cube-split-fade 4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes cube-split-fade {
+  0%   { opacity: 0; transform: translateY(0.3em); }
+  18%  { opacity: 1; transform: translateY(0); }
+  78%  { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(-0.3em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cube .split-fade-char { animation: none; opacity: 1; transform: none; }
+}
+
 @keyframes cube-rotate {
   /* Realistic 3D motion: steady 360° Y spin + gentle X tilt between -30° and -10° (sine, 2× per turn).
      Pre-sampled at 48 steps so it stays smooth with linear timing and needs no @property support. */
@@ -265,4 +330,10 @@ h1, h2, h3, h4 {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Horizontally scrolling rows (e.g. Services page sticky tab bar) without a visible scrollbar */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }

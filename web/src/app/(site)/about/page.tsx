@@ -1,7 +1,7 @@
 import { FaCheckCircle } from "react-icons/fa";
 import { pageMetadata, breadcrumbJsonLd } from "@/lib/seo";
 import { offerings, team } from "@/data/content";
-import { CtaBanner, Initials, PageHero, SectionHeading } from "@/components/ui/Sections";
+import { CertificateCube, CtaBanner, Initials, PageHero, SectionHeading } from "@/components/ui/Sections";
 import Reveal from "@/components/ui/Reveal";
 import JsonLd from "@/components/JsonLd";
 
@@ -27,7 +27,7 @@ export default function AboutPage() {
 
       <section className="container-x grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.3fr_1fr]">
         <Reveal>
-          <h2 className="text-2xl font-extrabold text-slate-900 sm:text-4xl">
+          <h2 className="text-2xl font-bold text-slate-900 sm:text-4xl">
             At StartupHealer, we don&apos;t just consult — <span className="text-gradient">we care</span>
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-slate-600">
@@ -40,16 +40,8 @@ export default function AboutPage() {
             and builds tailored strategies that actually move your business forward.
           </p>
         </Reveal>
-        <div className="cube-scene flex justify-center py-10" aria-label="Certifications we help with: Startup India, MSME, GST, ISO 9001, Trademark, Funding">
-          <div className="cube">
-            <div className="face front">Startup India</div>
-            <div className="face back">MSME</div>
-            <div className="face right">GST</div>
-            <div className="face left">ISO 9001</div>
-            <div className="face top">Trademark</div>
-            <div className="face bottom">Funding</div>
-          </div>
-        </div>
+        {/* Same cube as the Home page (shared component), keeping this page's spacing; labels use split-fade */}
+        <CertificateCube className="py-10" splitFade />
       </section>
 
       <section className="bg-mist/70 py-16 sm:py-20">

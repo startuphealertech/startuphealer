@@ -28,7 +28,7 @@ export default function FaqList({ faqs }: { faqs: Faq[] }) {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search for answers..."
           aria-label="Search FAQs"
-          className="input !rounded-full !py-3.5 !pl-11 shadow-sm"
+          className="input !rounded-full !pl-11 shadow-sm"
         />
       </div>
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">

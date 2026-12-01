@@ -3,11 +3,20 @@ import { randomUUID } from 'node:crypto';
 import { Lead } from '../models/Lead.js';
 import { Contact } from '../models/Contact.js';
 import { ChatSession } from '../models/ChatSession.js';
+import { SiteContent, CONTENT_KEYS } from '../models/SiteContent.js';
 import { validate, strictLimiter } from '../middleware/common.js';
 import { requireAuth } from '../middleware/auth.js';
-import { leadSchema, contactSchema, chatMessageSchema, chatLeadSchema, profileSchema } from '../validators.js';
+import {
+  leadSchema,
+  contactSchema,
+  consultationSchema,
+  partnerEnquirySchema,
+  chatMessageSchema,
+  chatLeadSchema,
+  profileSchema,
+} from '../validators.js';
 import { getReply } from '../chatbot/knowledge.js';
-import { ok } from '../utils/http.js';
+import { ApiError, ok } from '../utils/http.js';
 
 const router = Router();
 
@@ -31,11 +40,45 @@ router.post('/leads', strictLimiter, validate(leadSchema), async (req, res) => {
   ok(res, { id: lead._id }, 201);
 });
 
+/* ---------- Book a Free Consultation (header / hero / team popup) ---------- */
+// Stored as a Lead (source "consultation") so it appears in Admin → Leads with status tracking & CSV export.
+router.post('/consultations', strictLimiter, validate(consultationSchema), async (req, res) => {
+  const { website: _hp, meta, interest, service, ...data } = req.body;
+  const lead = await Lead.create({
+    ...data,
+    interest: interest || undefined,
+    service: service || undefined,
+    source: 'consultation',
+    meta: { ...meta, ...clientMeta(req) },
+  });
+  ok(res, { id: lead._id }, 201);
+});
+
+/* ---------- Become a Partner enquiry (home page) ---------- */
+router.post('/partner-enquiries', strictLimiter, validate(partnerEnquirySchema), async (req, res) => {
+  const { website: _hp, meta, ...data } = req.body;
+  const lead = await Lead.create({
+    ...data,
+    interest: 'Partnership',
+    source: 'partner-enquiry',
+    meta: { ...meta, ...clientMeta(req) },
+  });
+  ok(res, { id: lead._id }, 201);
+});
+
 /* ---------- Contact form ---------- */
 router.post('/contact', strictLimiter, validate(contactSchema), async (req, res) => {
   const { website: _hp, ...data } = req.body;
   const contact = await Contact.create({ ...data, ip: req.ip });
   ok(res, { id: contact._id }, 201);
+});
+
+/* ---------- Admin-managed website content (read by the Next.js Home page) ---------- */
+// `content: null` means nothing has been saved yet, so the website uses its built-in defaults.
+router.get('/content/:key', async (req, res) => {
+  if (!CONTENT_KEYS.includes(req.params.key)) throw new ApiError(404, 'Content not found');
+  const doc = await SiteContent.findOne({ key: req.params.key }).lean();
+  ok(res, { content: doc?.data ?? null, updatedAt: doc?.updatedAt ?? null });
 });
 
 /* ---------- Chatbot ---------- */

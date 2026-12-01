@@ -12,7 +12,7 @@ export default function NotFound() {
     <main className="pt-16">
     <section className="container-x flex min-h-[70dvh] flex-col items-center justify-center py-16 text-center">
       <Image src="/images/leaf.png" alt="" width={200} height={150} className="w-36 opacity-80" aria-hidden />
-      <p className="text-gradient mt-4 text-7xl font-extrabold">404</p>
+      <p className="text-gradient mt-4 text-7xl font-bold">404</p>
       <h1 className="mt-2 text-3xl font-bold">Oops! Page Not Found</h1>
       <p className="mt-3 max-w-md text-slate-600">
         The page you&apos;re looking for seems to have taken a detour. Don&apos;t worry, we&apos;ll help you get back on track!
