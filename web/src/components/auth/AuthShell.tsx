@@ -14,13 +14,13 @@ export default function AuthShell({
 }) {
   const heading = (
     <div className={aside ? "" : "text-center"}>
-      <h1 className="text-3xl font-extrabold text-slate-800 sm:text-4xl">{title}</h1>
+      <h1 className="text-3xl font-bold text-slate-800 sm:text-4xl">{title}</h1>
       <p className="text-gradient mt-2 text-2xl font-bold sm:text-3xl">
         {subtitle} <span aria-hidden>↓</span>
       </p>
     </div>
   );
-  const card = <div className="mt-6 rounded-2xl border-2 border-cyan-200 bg-white/95 p-6 shadow-lg backdrop-blur-md sm:p-8">{children}</div>;
+  const card = <div className="mt-6 card bg-white/95 p-6 backdrop-blur-md sm:p-8">{children}</div>;
 
   if (!aside) {
     return (

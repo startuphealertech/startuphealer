@@ -88,6 +88,172 @@ export const contactSchema = z.object({
   website: z.string().max(0, 'Spam detected').optional(),
 });
 
+// Home page "Book a Free Consultation" popup. Options must match web/src/data/home.ts.
+export const JOURNEY_STAGES = ['I Have an Idea', 'I Want to Start', 'I Need Funding', 'I Want to Grow'];
+export const SERVICE_CATEGORIES = ['Start Your Business', 'Protect & Build Credibility', 'Raise Funds & Grow', 'Build Your Digital Presence'];
+// Services page "Get Started" buttons (keep in sync with web/src/data/servicesPage.ts).
+export const SPECIFIC_SERVICES = [
+  'Startup India Certificate',
+  'MSME Certificate',
+  'GST Registration',
+  'Company Registration',
+  'Trademark Registration',
+  'ISO 9001:2015 Certification',
+  'Funding & Investment Support',
+  'Website Design & Development',
+  'Digital Marketing',
+];
+const requiredText = (max, msg) => z.string({ error: msg }).trim().min(2, msg).max(max);
+const requiredEmail = z.string({ error: 'Please enter your email address' }).pipe(email);
+const requiredPhone = z
+  .string({ error: 'Please enter your phone / WhatsApp number' })
+  .trim()
+  .regex(/^[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian mobile number');
+
+export const consultationSchema = z.object({
+  name: requiredText(120, 'Please enter your full name'),
+  phone: requiredPhone,
+  email: requiredEmail,
+  stage: z.enum(JOURNEY_STAGES, { error: 'Please tell us where you are in your journey' }),
+  interest: z.union([z.enum(SERVICE_CATEGORIES), z.literal('')]).optional(),
+  service: z.union([z.enum(SPECIFIC_SERVICES), z.literal('')]).optional(),
+  message: text(2000).optional(),
+  consent: z.literal(true, { error: 'Please agree to be contacted' }),
+  meta: metaSchema,
+  website: z.string().max(0, 'Spam detected').optional(),
+});
+
+export const partnerEnquirySchema = z.object({
+  name: requiredText(120, 'Please enter your name'),
+  company: requiredText(160, 'Please enter your company name'),
+  phone: requiredPhone,
+  email: requiredEmail,
+  message: text(2000).optional(),
+  meta: metaSchema,
+  website: z.string().max(0, 'Spam detected').optional(),
+});
+
+/* ---------- Admin → Homepage content (shape must match HomeContent in web/src/data/home.ts) ---------- */
+const reqText = (max, label) => z.string({ error: `${label} is required` }).trim().min(1, `${label} is required`).max(max, `${label} is too long (max ${max})`);
+const optText = (max, label) => z.string().trim().max(max, `${label} is too long (max ${max})`);
+const imageSrc = (label, required) =>
+  z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => (!required && v === '') || v.startsWith('/') || /^https:\/\/\S+$/.test(v), {
+      message: `${label} must be a /path (file in web/public) or an https:// URL`,
+    });
+const webUrl = (label) =>
+  z
+    .string()
+    .trim()
+    .max(300)
+    .refine((v) => v === '' || /^https?:\/\/\S+$/.test(v), { message: `${label} must start with https://` });
+const titled = (n, label) =>
+  z.array(z.object({ title: reqText(120, `${label} title`), desc: reqText(300, `${label} text`) })).length(n, `${label}: exactly ${n} items`);
+// Number of listed services per category card (fixed, each maps to an existing service page).
+const SERVICE_ITEM_COUNTS = [4, 2, 1, 2];
+
+export const homeContentSchema = z.object({
+  hero: z.object({
+    heading: reqText(120, 'Hero heading'),
+    headingHighlight: optText(60, 'Hero highlighted words'),
+    subheading: reqText(200, 'Hero sub-heading'),
+    description: reqText(400, 'Hero text'),
+    primaryCta: reqText(40, 'Hero button 1'),
+    secondaryCta: reqText(40, 'Hero button 2'),
+    handwritten: optText(60, 'Handwritten line'),
+    imageSrc: imageSrc('Hero image', true),
+    imageAlt: reqText(200, 'Hero image description'),
+  }),
+  numbers: z
+    .array(
+      z.object({
+        value: z.number({ error: 'Statistic value must be a number' }).min(0).max(1_000_000_000),
+        suffix: optText(10, 'Statistic suffix'),
+        decimals: z.number().int().min(0).max(2),
+        label: reqText(60, 'Statistic label'),
+      }),
+    )
+    .min(1, 'Add at least one statistic')
+    .max(8, 'At most 8 statistics'),
+  journey: z.object({
+    eyebrow: reqText(80, 'Journey small title'),
+    heading: reqText(160, 'Journey heading'),
+    description: optText(300, 'Journey text'),
+    cards: titled(4, 'Journey card'),
+  }),
+  services: z.object({
+    eyebrow: reqText(80, 'Services small title'),
+    heading: reqText(160, 'Services heading'),
+    description: optText(300, 'Services text'),
+    linkLabel: reqText(40, 'Service card link text'),
+    cards: z
+      .array(z.object({ items: z.array(reqText(80, 'Service name')) }))
+      .length(4)
+      .superRefine((cards, ctx) => {
+        cards.forEach((c, i) => {
+          if (c.items.length !== SERVICE_ITEM_COUNTS[i]) {
+            ctx.addIssue({ code: 'custom', path: [i, 'items'], message: `Service card ${i + 1} must list ${SERVICE_ITEM_COUNTS[i]} services` });
+          }
+        });
+      }),
+  }),
+  digitalMarketing: z.object({
+    eyebrow: optText(80, 'Digital marketing small title'),
+    heading: reqText(160, 'Digital marketing heading'),
+    description: optText(300, 'Digital marketing text'),
+    items: z
+      .array(z.object({ title: reqText(120, 'Digital marketing service'), desc: optText(300, 'Digital marketing description') }))
+      .length(6, 'Digital marketing: exactly 6 services'),
+  }),
+  why: z.object({
+    eyebrow: reqText(80, 'Why small title'),
+    heading: reqText(160, 'Why heading'),
+    subheading: optText(160, 'Why sub-heading'),
+    description: optText(400, 'Why text'),
+    imageSrc: imageSrc('Why image', true),
+    imageAlt: reqText(200, 'Why image description'),
+    cards: titled(4, 'Why card'),
+  }),
+  team: z.object({
+    eyebrow: reqText(80, 'Team small title'),
+    heading: reqText(160, 'Team heading'),
+    description: optText(400, 'Team text'),
+    cta: reqText(40, 'Team button'),
+    members: z
+      .array(
+        z.object({
+          name: reqText(80, 'Team member name'),
+          role: reqText(80, 'Team member role'),
+          about: reqText(400, 'Team member about'),
+          skills: z.array(reqText(40, 'Skill')).max(8, 'At most 8 skills per member'),
+          photo: imageSrc('Team member photo', false),
+          linkedin: webUrl('LinkedIn URL'),
+        }),
+      )
+      .min(1, 'Add at least one team member')
+      .max(12, 'At most 12 team members'),
+  }),
+  partners: z.object({
+    eyebrow: reqText(80, 'Partners small title'),
+    heading: reqText(160, 'Partners heading'),
+    description: optText(300, 'Partners text'),
+    cta: reqText(40, 'Partners button'),
+    items: z
+      .array(
+        z.object({
+          name: reqText(120, 'Partner name'),
+          logo: imageSrc('Partner logo', false),
+          desc: optText(200, 'Partner description'),
+          url: webUrl('Partner website'),
+        }),
+      )
+      .max(12, 'At most 12 partners'),
+  }),
+});
+
 export const chatMessageSchema = z.object({
   sessionId: z.string().trim().min(8).max(64),
   message: text(1000).min(1),

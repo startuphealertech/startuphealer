@@ -1,11 +1,12 @@
 "use client";
 
-import { FaFilePdf } from "react-icons/fa";
+import { FaDownload } from "react-icons/fa";
 
-export default function PrintButton() {
+// Opens the browser print dialog — choose "Save as PDF" to download.
+export default function PrintButton({ className = "btn btn-outline" }: { className?: string }) {
   return (
-    <button type="button" onClick={() => window.print()} className="btn btn-outline">
-      <FaFilePdf /> Download / Save as PDF
+    <button type="button" onClick={() => window.print()} className={className}>
+      <FaDownload aria-hidden /> Download / Save as PDF
     </button>
   );
 }

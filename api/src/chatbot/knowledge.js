@@ -50,7 +50,7 @@ const intents = [
     reply:
       'Trademark & Company Registration — trademark search & filing, RoC name approval, MOA/AOA drafting, PAN/TAN and more. Trademark from ₹9,000 (12-18 months) | Company from ₹12,999 (7-10 days).',
     quickReplies: ['Talk to an expert', 'Pricing'],
-    link: '/services/trademark-company-registration',
+    link: '/services/trademark-registration',
   },
   {
     id: 'funding',
@@ -66,7 +66,7 @@ const intents = [
     reply:
       'Web Design & Development — custom UI/UX, responsive mobile layouts, SEO-friendly development, e-commerce integration, hosting & maintenance. Starting from ₹19,999.',
     quickReplies: ['Talk to an expert', 'Digital Marketing'],
-    link: '/services/web-design-development',
+    link: '/services/website-design-development',
   },
   {
     id: 'marketing',

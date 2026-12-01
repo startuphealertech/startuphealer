@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FaTachometerAlt, FaBullseye, FaEnvelopeOpenText, FaUsers, FaComments, FaSignOutAlt, FaBars, FaTimes, FaGlobe } from "react-icons/fa";
+import { FaTachometerAlt, FaBullseye, FaEnvelopeOpenText, FaUsers, FaComments, FaSignOutAlt, FaBars, FaTimes, FaGlobe, FaEdit } from "react-icons/fa";
 import { useAuth } from "@/components/AuthProvider";
 
 const nav = [
@@ -13,6 +13,7 @@ const nav = [
   { href: "/admin/contacts", label: "Messages", Icon: FaEnvelopeOpenText },
   { href: "/admin/chats", label: "Chatbot", Icon: FaComments },
   { href: "/admin/users", label: "Users", Icon: FaUsers },
+  { href: "/admin/content", label: "Homepage", Icon: FaEdit },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

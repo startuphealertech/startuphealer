@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { services } from "@/data/services";
+import { schemes } from "@/data/schemes";
 
-const serviceSlugs = new Set(services.map((s) => s.slug));
+const serviceSlugs = new Set([...services, ...schemes].map((s) => s.slug));
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

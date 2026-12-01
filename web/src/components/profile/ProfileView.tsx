@@ -93,7 +93,7 @@ export default function ProfileView() {
             <div className="-mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-end">
               <Initials name={`${user.firstName} ${user.lastName}`} className="h-24 w-24 text-3xl ring-4 ring-white" />
               <div className="flex-1">
-                <h1 className="text-2xl font-extrabold">Profile of {user.firstName} {user.lastName}</h1>
+                <h1 className="text-2xl font-bold">Profile of {user.firstName} {user.lastName}</h1>
                 <p className="text-sm text-slate-500">
                   {user.email} {user.contactNumber && `· +91 ${user.contactNumber}`}
                 </p>

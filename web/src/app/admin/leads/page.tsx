@@ -11,8 +11,10 @@ type Lead = {
   name: string;
   email: string;
   phone?: string;
+  company?: string;
   stage?: string;
   interest?: string;
+  service?: string;
   message?: string;
   source: string;
   resource?: string;
@@ -22,7 +24,7 @@ type Lead = {
   meta?: { page?: string; utmSource?: string; utmCampaign?: string };
 };
 
-const SOURCES = ["lead-magnet", "chatbot", "service-enquiry", "contact", "other"];
+const SOURCES = ["lead-magnet", "chatbot", "service-enquiry", "consultation", "partner-enquiry", "contact", "other"];
 const STATUSES = ["new", "contacted", "qualified", "converted", "lost"];
 
 export default function LeadsPage() {
@@ -79,7 +81,7 @@ export default function LeadsPage() {
             <option key={s}>{s}</option>
           ))}
         </select>
-        <a href={exportUrl} className="btn btn-primary !py-2 text-sm sm:ml-auto">
+        <a href={exportUrl} className="btn btn-sm btn-primary sm:ml-auto">
           <FaDownload /> Export CSV
         </a>
       </div>
@@ -175,7 +177,9 @@ function LeadDrawer({ lead, onClose, onSave, onDelete }: { lead: Lead; onClose: 
   const rows: [string, string | undefined][] = [
     ["Email", lead.email],
     ["Phone", lead.phone],
+    ["Company", lead.company],
     ["Interest", lead.interest],
+    ["Service", lead.service],
     ["Stage", lead.stage],
     ["Source", lead.source],
     ["Resource", lead.resource],

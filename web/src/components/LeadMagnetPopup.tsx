@@ -42,6 +42,7 @@ export default function LeadMagnetPopup() {
 
   const show = useCallback(() => {
     if (shown.current) return;
+    if (document.body.dataset.modalOpen) return; // another dialog (e.g. consultation popup) is open — try again later
     const st = readState();
     if (st.submitted || (st.snoozedUntil && st.snoozedUntil > Date.now())) return;
     shown.current = true;

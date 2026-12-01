@@ -42,7 +42,7 @@ export default function FaqPage() {
             { v: "100%", l: "Satisfaction Rate" },
           ].map((s) => (
             <div key={s.l} className="card p-4">
-              <p className="text-gradient text-2xl font-extrabold">{s.v}</p>
+              <p className="text-gradient text-2xl font-bold">{s.v}</p>
               <p className="text-xs text-slate-600">{s.l}</p>
             </div>
           ))}
@@ -55,7 +55,7 @@ export default function FaqPage() {
 
       <section className="container-x pb-20">
         <div className="mx-auto max-w-3xl rounded-3xl bg-gradient-to-r from-cyan-50 to-emerald-50 p-8 text-center">
-          <h2 className="text-2xl font-extrabold">Still Have Questions?</h2>
+          <h2 className="text-2xl font-bold">Still Have Questions?</h2>
           <p className="mt-2 text-slate-600">Our expert team is ready to help you. Get in touch and we&apos;ll respond within 2 hours!</p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/contact" className="btn btn-primary">Contact Support</Link>

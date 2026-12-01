@@ -22,7 +22,7 @@ export default function ContactPage() {
         description="Ready to get started? Reach out to us and let's discuss how we can help your startup succeed."
       />
 
-      <section className="container-x grid gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.4fr]">
+      <section className="container-x grid gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.4fr] lg:items-start">
         <div className="space-y-4">
           <h2 className="text-2xl font-bold">Contact Information</h2>
           {[

@@ -165,8 +165,8 @@ export default function Chatbot() {
                 <input name="phone" type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} placeholder="Phone (10 digits)" className="input !py-2 text-sm" />
                 {leadError && <p className="text-xs text-red-600">{leadError}</p>}
                 <div className="flex gap-2">
-                  <button type="submit" className="btn btn-primary flex-1 !py-2 text-sm">Request callback</button>
-                  <button type="button" onClick={() => setLeadOpen(false)} className="btn !px-3 !py-2 text-sm text-slate-500">Later</button>
+                  <button type="submit" className="btn btn-sm btn-primary flex-1">Request callback</button>
+                  <button type="button" onClick={() => setLeadOpen(false)} className="btn btn-sm text-slate-500 hover:bg-slate-100">Later</button>
                 </div>
               </form>
             )}

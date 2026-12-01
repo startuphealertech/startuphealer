@@ -58,7 +58,7 @@ export default function AdminDashboard() {
             <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white ${tint}`}>
               <Icon />
             </span>
-            <p className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{value}</p>
+            <p className="text-2xl font-bold text-slate-900 sm:text-3xl">{value}</p>
             <p className="text-xs text-slate-500 sm:text-sm">{label}</p>
           </Link>
         ))}

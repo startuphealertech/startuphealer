@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const LEAD_SOURCES = ['lead-magnet', 'chatbot', 'contact', 'service-enquiry', 'other'];
+export const LEAD_SOURCES = ['lead-magnet', 'chatbot', 'contact', 'service-enquiry', 'consultation', 'partner-enquiry', 'other'];
 export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'converted', 'lost'];
 
 const leadSchema = new mongoose.Schema(
@@ -8,8 +8,10 @@ const leadSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, maxlength: 120 },
     email: { type: String, required: true, lowercase: true, trim: true, maxlength: 160, index: true },
     phone: { type: String, trim: true, maxlength: 15 },
+    company: { type: String, trim: true, maxlength: 160 }, // partner enquiries
     stage: { type: String, trim: true, maxlength: 60 }, // Idea / Registered / Revenue / Funded
     interest: { type: String, trim: true, maxlength: 120 }, // service they care about
+    service: { type: String, trim: true, maxlength: 120 }, // specific service chosen via a "Get Started" button
     message: { type: String, trim: true, maxlength: 2000 },
     source: { type: String, enum: LEAD_SOURCES, default: 'lead-magnet', index: true },
     resource: { type: String, trim: true, maxlength: 120 }, // which freebie they downloaded

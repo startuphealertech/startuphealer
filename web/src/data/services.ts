@@ -8,7 +8,7 @@ export type Service = {
   benefits: string[];
   price: string;
   timeline?: string;
-  icon: "rocket" | "industry" | "gst" | "iso" | "trademark" | "funding" | "web" | "marketing";
+  icon: "rocket" | "industry" | "gst" | "iso" | "trademark" | "company" | "funding" | "web" | "marketing";
   keywords: string[];
 };
 
@@ -89,49 +89,55 @@ export const services: Service[] = [
     icon: "iso",
     keywords: ["ISO 9001 certification", "ISO 9001:2015", "ISO certification consultant"],
   },
+  // The former combined "Trademark & Company Registration" page was split into two pages to match the Services page
+  // content (old URL /services/trademark-company-registration redirects to /services/trademark-registration).
   {
-    slug: "trademark-company-registration",
-    name: "Trademark & Company Registration",
-    title: "Trademark & Company Registration",
-    short: "Protect your brand and register your business legally.",
+    slug: "company-registration",
+    name: "Company Registration",
+    title: "Company Registration",
+    short: "Set up your business as a proper legal entity.",
     description:
-      "Safeguard your brand identity and establish legal business entity. From trademark search to company incorporation, we handle everything.",
-    features: [
-      "Comprehensive trademark search",
-      "Application drafting & filing",
-      "Company name approval (RoC)",
-      "MOA/AOA drafting",
-      "PAN, TAN & other registrations",
-    ],
-    benefits: ["Legal protection", "Brand ownership", "Business credibility"],
-    timeline: "Trademark: 12-18 months | Company: 7-10 days",
-    price: "Trademark from ₹9,000 | Company from ₹12,999",
+      "Set up your business as a proper legal entity. We help you choose the right structure and complete the registration.",
+    features: ["Company name approval (RoC)", "MOA/AOA drafting", "PAN, TAN & other registrations"],
+    benefits: ["Legal business entity", "Business credibility"],
+    timeline: "Company: 7-10 days",
+    price: "Company from ₹12,999",
+    icon: "company",
+    keywords: ["Company registration", "Private limited company registration", "Company incorporation", "LLP registration"],
+  },
+  {
+    slug: "trademark-registration",
+    name: "Trademark Registration",
+    title: "Trademark Registration",
+    short: "Protect your brand name, logo or tagline.",
+    description:
+      "Protect your brand name, logo or tagline so that nobody else can use it for similar products or services.",
+    features: ["Comprehensive trademark search", "Application drafting & filing"],
+    benefits: ["Legal protection", "Brand ownership"],
+    timeline: "Trademark: 12-18 months",
+    price: "Trademark from ₹9,000",
     icon: "trademark",
-    keywords: ["Trademark registration", "Private limited company registration", "Company incorporation"],
+    keywords: ["Trademark registration", "Brand registration", "Logo trademark"],
   },
   {
     slug: "funding-investment-support",
     name: "Funding & Investment",
     title: "Funding & Investment Support",
-    short: "Support in finding investors and funding opportunities.",
+    short: "Guidance on the funding options that suit your business.",
     description:
-      "From pitch deck creation to investor introductions and term sheet negotiations - we guide you through the entire fundraising journey.",
-    features: [
-      "Professional pitch deck design",
-      "Financial model preparation",
-      "Investor database access",
-      "Pitch practice & refinement",
-      "Term sheet negotiation support",
-    ],
-    benefits: ["Investor connections", "Better valuations", "Strategic guidance", "Ongoing support"],
+      "Get guidance on the funding options that suit your business, whether you are just starting or ready to scale.",
+    // Funding details are "TO CONFIRM WITH YOUR TEAM" (Services page content) - no unconfirmed inclusions listed.
+    features: [],
+    benefits: [],
     price: "Custom packages from ₹25,000",
     icon: "funding",
-    keywords: ["Startup funding", "Pitch deck", "Investor connect India"],
+    keywords: ["Startup funding", "Funding support", "Business funding guidance"],
   },
   {
-    slug: "web-design-development",
-    name: "Web Designing",
-    title: "Web Design & Development",
+    // Renamed from /services/web-design-development (redirects here).
+    slug: "website-design-development",
+    name: "Website Design & Development",
+    title: "Website Design & Development",
     short: "Modern, responsive, and conversion-focused websites.",
     description:
       "Build a stunning online presence that converts visitors into customers. Custom designs, SEO optimization, and mobile-first approach included.",

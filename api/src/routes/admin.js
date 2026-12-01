@@ -3,9 +3,10 @@ import { Lead, LEAD_SOURCES, LEAD_STATUSES } from '../models/Lead.js';
 import { Contact } from '../models/Contact.js';
 import { User } from '../models/User.js';
 import { ChatSession } from '../models/ChatSession.js';
+import { SiteContent, CONTENT_KEYS } from '../models/SiteContent.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/common.js';
-import { leadUpdateSchema, contactUpdateSchema, userUpdateSchema } from '../validators.js';
+import { leadUpdateSchema, contactUpdateSchema, userUpdateSchema, homeContentSchema } from '../validators.js';
 import { ApiError, ok, paginate, escapeRegex } from '../utils/http.js';
 
 const router = Router();
@@ -37,7 +38,7 @@ router.get('/stats', async (_req, res) => {
 
 /* ---------- Leads ---------- */
 function leadQuery(q) {
-  const filter = searchFilter(q.q, ['name', 'email', 'phone', 'interest']);
+  const filter = searchFilter(q.q, ['name', 'email', 'phone', 'company', 'interest', 'service']);
   if (LEAD_SOURCES.includes(q.source)) filter.source = q.source;
   if (LEAD_STATUSES.includes(q.status)) filter.status = q.status;
   return filter;
@@ -61,7 +62,7 @@ const csvCell = (v) => {
 
 router.get('/leads/export.csv', async (req, res) => {
   const items = await Lead.find(leadQuery(req.query)).sort({ createdAt: -1 }).limit(10000).lean();
-  const cols = ['createdAt', 'name', 'email', 'phone', 'stage', 'interest', 'source', 'resource', 'status', 'notes'];
+  const cols = ['createdAt', 'name', 'email', 'phone', 'company', 'stage', 'interest', 'service', 'source', 'resource', 'status', 'notes'];
   const rows = [cols.join(','), ...items.map((l) => cols.map((c) => csvCell(c === 'createdAt' ? l[c]?.toISOString() : l[c])).join(','))];
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="startuphealer-leads-${Date.now()}.csv"`);
@@ -130,6 +131,35 @@ router.get('/chats', async (req, res) => {
     ChatSession.countDocuments(),
   ]);
   ok(res, { items, total, page, pages: Math.ceil(total / limit) });
+});
+
+/* ---------- Website content (Admin → Homepage) ---------- */
+const contentSchemas = { home: homeContentSchema };
+const contentKey = (req) => {
+  if (!CONTENT_KEYS.includes(req.params.key)) throw new ApiError(404, 'Content not found');
+  return req.params.key;
+};
+
+router.get('/content/:key', async (req, res) => {
+  const doc = await SiteContent.findOne({ key: contentKey(req) }).populate('updatedBy', 'firstName lastName email').lean();
+  ok(res, { content: doc?.data ?? null, updatedAt: doc?.updatedAt ?? null, updatedBy: doc?.updatedBy ?? null });
+});
+
+router.put('/content/:key', async (req, res) => {
+  const key = contentKey(req);
+  const data = contentSchemas[key].parse(req.body ?? {});
+  const doc = await SiteContent.findOneAndUpdate(
+    { key },
+    { $set: { data, updatedBy: req.user._id } },
+    { upsert: true, new: true, runValidators: true },
+  );
+  ok(res, { content: doc.data, updatedAt: doc.updatedAt });
+});
+
+// "Reset to defaults": remove the saved content so the website falls back to its built-in text.
+router.delete('/content/:key', async (req, res) => {
+  await SiteContent.deleteOne({ key: contentKey(req) });
+  ok(res, { deleted: true });
 });
 
 export default router;

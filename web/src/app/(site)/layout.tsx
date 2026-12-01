@@ -2,6 +2,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import LeadMagnetPopup from "@/components/LeadMagnetPopup";
+import ConsultationModal from "@/components/consultation/ConsultationModal";
 import Chatbot from "@/components/Chatbot";
 import JsonLd from "@/components/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
@@ -25,6 +26,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <WhatsAppButton />
       <Chatbot />
       <LeadMagnetPopup />
+      <ConsultationModal />
     </>
   );
 }

@@ -8,10 +8,10 @@ export default function SocialButtons() {
   return (
     <div>
       <div className="grid gap-4">
-        <button type="button" onClick={() => setNote("Google login coming soon!")} className="btn w-full justify-start !rounded-xl border-2 border-cyan-100 bg-white/95 !py-4 text-sm text-slate-700 shadow-md hover:border-cyan-300 hover:shadow-lg">
+        <button type="button" onClick={() => setNote("Google login coming soon!")} className="btn w-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-cyan-300 hover:bg-slate-50">
           <FaGoogle className="text-red-500" /> Continue with Google
         </button>
-        <button type="button" onClick={() => setNote("LinkedIn login coming soon!")} className="btn w-full justify-start !rounded-xl border-2 border-cyan-100 bg-white/95 !py-4 text-sm text-slate-700 shadow-md hover:border-cyan-300 hover:shadow-lg">
+        <button type="button" onClick={() => setNote("LinkedIn login coming soon!")} className="btn w-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-cyan-300 hover:bg-slate-50">
           <FaLinkedinIn className="text-[#0077B5]" /> Continue with LinkedIn
         </button>
       </div>
