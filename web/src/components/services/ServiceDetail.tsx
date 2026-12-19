@@ -1,137 +1,200 @@
 import Link from "next/link";
-import { FaBookmark, FaChevronDown, FaChevronLeft } from "react-icons/fa";
 import type { SchemeTopic } from "@/data/schemes";
-import BookCover, { type CoverProps } from "./BookCover";
-import ServicesSidebar from "./ServicesSidebar";
+import { serviceSections } from "@/data/servicesPage";
+import { Label, PageBanner } from "@/components/ui/Sections";
+import ConsultationButton from "@/components/consultation/ConsultationButton";
+import Icon, { type IconName } from "@/components/site/Icon";
 import ServicesConsultForm from "./ServicesConsultForm";
-import { cormorant } from "@/components/ui/fonts";
+import ServicesFaq from "./ServicesFaq";
 
-const sans = { fontFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif" };
+/** Banner photo per service category (same art as that category's section on /services). */
+export const CATEGORY_BANNER: Record<string, { src: string; alt: string }> = {
+  "start-your-business": { src: "/images/services-banner.jpg", alt: "A founder planning the registration of a new business" },
+  "protect-and-build-credibility": { src: "/images/d2-contract-meeting.jpg", alt: "A team reviewing documents in a contract meeting" },
+  "raise-funds-and-grow": { src: "/images/d2-mentor-talk.jpg", alt: "A mentor talking a founder through funding options" },
+  "build-your-digital-presence": { src: "/images/hero-c1.jpg", alt: "A team working on a website together" },
+};
+export const CATEGORY_ICON: Record<string, IconName> = {
+  "start-your-business": "rocket",
+  "protect-and-build-credibility": "shield",
+  "raise-funds-and-grow": "coins",
+  "build-your-digital-presence": "monitor",
+};
 
-// Shared layout for /services/[slug]: cover + "All Services" on the left, then title, description,
-// Benefits grid, Topics accordion and the "Want to Apply?" request form.
+/** Category (section on /services) that lists this service; schemes fall under Raise Funds & Grow. */
+export const categoryForSlug = (slug: string) =>
+  serviceSections.find((s) => s.services.some((o) => o.slug === slug)) ?? serviceSections.find((s) => s.id === "raise-funds-and-grow")!;
+
+// /services/[slug] in the approved design: page banner (category photo, title, price, description, Get Started)
+// → main column (Services-page card with How we help / Best for, Benefits cards, Topics accordion)
+// → sticky side column ("Want to Apply?" request form, free checklist promo, category shortcuts).
 export default function ServiceDetail({
-  cover,
+  slug,
   heading,
+  price,
   description,
   benefits,
+  benefitsTitle = "What You Get",
   topics,
   interest,
+  ctaLabel = "Get Started",
   note,
   children,
+  crumb,
+  trail,
+  backLink,
+  benefitsCta,
+  faqs,
+  closing,
 }: {
-  cover: CoverProps;
+  slug: string;
   heading: string;
+  /** Short price line under the title, e.g. "Starting ₹2,500" or "Grant up to ₹5 LAKH". */
+  price?: string;
   description: string;
   benefits: string[];
+  /** Heading of the Benefits block. */
+  benefitsTitle?: string;
   topics: SchemeTopic[];
   interest: string;
+  /** Label of the banner button that opens the consultation popup. */
+  ctaLabel?: string;
   note?: string;
-  /** Extra content under the description (Services page details: How we help, Best for, Get Started). */
+  /** Services page details for this service (How we help, Best for, Get Started). */
   children?: React.ReactNode;
+  /** Breadcrumb: current page label (default: the category title) and links before it (e.g. Services). */
+  crumb?: string;
+  trail?: { name: string; href: string }[];
+  /** Second banner button (default: "All <category> Services" → /services#<category>). */
+  backLink?: { label: string; href: string };
+  /** Call to action shown under the Benefits list. */
+  benefitsCta?: React.ReactNode;
+  /** Frequently asked questions, shown as the site's FAQ accordion after the topics. */
+  faqs?: { q: string; a: string }[];
+  /** Closing call to action under the details section (e.g. a CtaPanel). */
+  closing?: React.ReactNode;
 }) {
+  const category = categoryForSlug(slug);
+  const banner = CATEGORY_BANNER[category.id];
   return (
-    <div className={`${cormorant.variable} bg-gray-50`}>
-      <div className="pt-6">
-        <div className="relative md:flex md:items-start md:gap-6 md:px-6 xl:gap-8 xl:px-8">
-          <ServicesSidebar base="/services" />
+    <>
+      <PageBanner image={banner.src} imageAlt={banner.alt} crumb={crumb ?? category.title} trail={trail} title={heading} sub={price} text={description}>
+        <ConsultationButton service={interest} className="btn btn-p">
+          {ctaLabel} <Icon name="arrow" size={17} />
+        </ConsultationButton>
+        <Link className="btn btn-o" href={backLink?.href ?? `/services#${category.id}`}>
+          {backLink?.label ?? `All ${category.title} Services`} <Icon name="arrow" size={17} />
+        </Link>
+      </PageBanner>
 
-          <div className="mt-6 min-w-0 rounded-2xl bg-white md:flex-1 md:px-4 md:pt-4 md:shadow-lg lg:mt-24 lg:px-6 xl:px-12">
-            <div className="flex flex-col items-center md:gap-8 xl:mt-4 xl:flex-row xl:items-start">
-              {/* Cover column */}
-              <div className="w-1/2 pt-4 md:w-1/3 lg:top-28 lg:w-2/5 xl:sticky xl:w-1/5 xl:pt-0">
-                <nav aria-label="Breadcrumb">
-                  <Link href="/services" className="hidden w-fit items-center gap-2 rounded-lg font-semibold transition-all hover:bg-gray-300/40 hover:px-4 hover:py-1 xl:flex">
-                    <FaChevronLeft aria-hidden className="text-xs" /> All Services
-                  </Link>
-                </nav>
-                <div className="relative my-3 pb-4 md:my-12 lg:my-6">
-                  {/* page edges behind the cover */}
-                  <span aria-hidden className="absolute right-[-10px] top-[10px] h-[calc(100%-36px)] w-full rounded-sm border border-gray-200 bg-white" />
-                  <span aria-hidden className="absolute right-[-5px] top-[5px] h-[calc(100%-26px)] w-full rounded-sm border border-gray-200 bg-white" />
-                  <div className="relative h-64 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.35)] [transform:perspective(1500px)_rotateY(-8deg)] [transform-origin:left] md:h-80">
-                    <BookCover {...cover} className="h-full w-full" />
-                  </div>
-                </div>
+      <section className="sec sd" aria-label={`${heading} details`}>
+        <div className="wrap sd-grid">
+          <div className="sd-main">
+            {children}
+
+            {benefits.length > 0 && (
+              <div className="sd-block rv">
+                <Label num="01">Benefits</Label>
+                <h2>{benefitsTitle}</h2>
+                <ul className="sd-ben">
+                  {benefits.map((b) => (
+                    <li key={b}>
+                      <span className="sd-ben-ic">
+                        <Icon name="checkCircle" size={20} />
+                      </span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+                {benefitsCta && <div className="svc-cta btns">{benefitsCta}</div>}
               </div>
+            )}
 
-              {/* Content column */}
-              <div className="w-full px-4 md:px-0 xl:w-4/5">
-                <Link href="/services" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold xl:hidden">
-                  <FaChevronLeft aria-hidden className="text-xs" /> All Services
-                </Link>
-                <div className="mb-8 flex items-start justify-between gap-4">
-                  <h1 style={sans} className="text-2xl font-semibold text-gray-900">
-                    {heading}
-                  </h1>
-                </div>
-                <p className="mb-6 text-sm text-gray-600">{description}</p>
-                {children}
-
-                {benefits.length > 0 && (
-                <div className="mb-6">
-                  <h2 style={sans} className="mb-4 text-base font-semibold">
-                    Benefits
-                  </h2>
-                  <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    {benefits.map((b) => (
-                      <li key={b} className="group relative rounded border border-gray-200 font-medium text-gray-700 transition-all hover:border-black hover:shadow-lg">
-                        <FaBookmark aria-hidden className="absolute right-3 top-0 text-sm text-gray-200 transition-colors group-hover:text-gray-400" />
-                        <p className="p-5">{b}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                )}
-
-                <h2 style={sans} className="mb-4 text-base font-semibold">
-                  Topics
-                </h2>
-                <hr className="mb-6 w-full border-gray-200" />
-                <div className="mb-10 space-y-4">
-                  {topics.map((t) => (
-                    <details key={t.title} className="group overflow-hidden rounded-lg">
-                      <summary className="flex cursor-pointer list-none items-center justify-between border-b border-b-gray-200 py-3 text-left transition-colors hover:border-b-black [&::-webkit-details-marker]:hidden">
-                        <h3 style={sans} className="pr-4 text-base font-semibold text-gray-800">
-                          {t.title}
-                        </h3>
-                        <FaChevronDown aria-hidden className="shrink-0 text-sm text-gray-700 transition-transform duration-300 group-open:rotate-180" />
-                      </summary>
-                      <div className="space-y-4 border-t p-6 pt-4">
-                        {t.intro && <p className="mb-4 leading-relaxed text-gray-600">{t.intro}</p>}
-                        <ul className="space-y-3">
+            <div className="sd-block rv">
+              <Label num={benefits.length > 0 ? "02" : "01"}>Topics</Label>
+              <h2>Everything You Need to Know</h2>
+              <div className="acc sd-acc">
+                {topics.map((t, i) => (
+                  <details key={t.title} className="acc-i" open={i === 0}>
+                    <summary className="acc-b">
+                      <span className="acc-n">{String(i + 1).padStart(2, "0")}</span>
+                      <h3 className="acc-q" style={t.boldTitle ? { fontWeight: 700 } : undefined}>
+                        {t.title}
+                      </h3>
+                      <span className="acc-x" aria-hidden />
+                    </summary>
+                    <div className="sd-acc-p">
+                      {t.intro && <p>{t.intro}</p>}
+                      {t.entries?.map((e) => (
+                        <p key={e.title}>
+                          <b>{e.title}</b>
+                          <br />
+                          {e.text}
+                        </p>
+                      ))}
+                      {t.faqs?.map((f) => (
+                        <p key={f.q}>
+                          <b>{f.q}</b>
+                          <br />
+                          {f.a}
+                        </p>
+                      ))}
+                      {t.items && t.items.length > 0 && (
+                        <ul className="ticks">
                           {t.items.map((it) => (
-                            <li key={it} className="flex items-start text-gray-700">
-                              <span className="mr-3 mt-0 font-bold text-blue-600">•</span>
-                              <span className="leading-relaxed">{it}</span>
+                            <li key={it}>
+                              <Icon name="checkCircle" />
+                              <span>{it}</span>
                             </li>
                           ))}
                         </ul>
-                      </div>
-                    </details>
-                  ))}
-                </div>
+                      )}
+                      {t.note && <p className="sd-note">{t.note}</p>}
+                    </div>
+                  </details>
+                ))}
               </div>
             </div>
-
-            <div>
-              <ServicesConsultForm
-                interest={interest}
-                heading={
-                  <div className="mb-6 text-center" style={{ fontFamily: "var(--font-cormorant)" }}>
-                    <h2 style={{ fontFamily: "var(--font-cormorant)" }} className="text-3xl font-bold italic text-gray-900 md:text-4xl">
-                      Want to <span className="text-[#0CABC8]">Apply?</span>
-                    </h2>
-                    <p className="mt-1 text-lg font-medium italic text-gray-700 md:text-2xl">Our Experts are Here to Guide You at Every Step</p>
-                  </div>
-                }
-              />
-            </div>
-            {note && <p className="-mt-4 px-4 pb-6 text-center text-xs text-gray-500">{note}</p>}
+            {faqs && faqs.length > 0 && (
+              <div className="sd-block rv">
+                <Label num={String((benefits.length > 0 ? 2 : 1) + 1).padStart(2, "0")}>FAQs</Label>
+                <h2>Frequently Asked Questions</h2>
+                <ServicesFaq faqs={faqs} />
+              </div>
+            )}
+            {note && <p className="sd-note">{note}</p>}
           </div>
+
+          <aside className="sd-side">
+            <ServicesConsultForm interest={interest} />
+
+            <Link className="sd-promo" href="/resources/startup-checklist">
+              <span className="faq-ci">
+                <Icon name="checkCircle" size={22} />
+              </span>
+              <b>Your free Startup Checklist</b>
+              <p>Startup Compliance &amp; Funding Checklist 2026 — every registration, certificate and scheme in one list.</p>
+              <span className="sd-promo-go">
+                Open the checklist <Icon name="arrow" size={16} />
+              </span>
+            </Link>
+
+            <nav className="sd-cats" aria-label="Service categories">
+              <p>Explore other services</p>
+              {serviceSections.map((s) => (
+                <Link key={s.id} href={`/services#${s.id}`} aria-current={s.id === category.id ? "true" : undefined}>
+                  <span className="sd-cat-ic">
+                    <Icon name={CATEGORY_ICON[s.id] ?? "rocket"} size={18} />
+                  </span>
+                  {s.title}
+                  <Icon name="arrow" size={15} />
+                </Link>
+              ))}
+            </nav>
+          </aside>
         </div>
-      </div>
-      <hr className="my-8 border-t border-[#bbbbbb]" />
-    </div>
+      </section>
+      {closing}
+    </>
   );
 }

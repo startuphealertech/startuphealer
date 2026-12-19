@@ -1,16 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
+import { manrope } from "@/components/ui/fonts";
 import { SITE_URL, site } from "@/data/site";
 import { AuthProvider } from "@/components/AuthProvider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-poppins",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -34,7 +29,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: site.name, url: SITE_URL }],
   creator: site.name,
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -42,7 +36,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: "StartupHealer — We Don't Just Consult, We Care",
     description: site.description,
-    images: [{ url: "/images/logo.jpeg", width: 768, height: 400, alt: "StartupHealer" }],
+    images: [{ url: "/images/logo.jpeg", width: 773, height: 405, alt: "StartupHealer" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -60,12 +54,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#06b6d4",
+  themeColor: "#059669",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${poppins.variable}`}>
+    <html lang="en-IN" className={`${inter.variable} ${manrope.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-dvh antialiased">
         <AuthProvider>{children}</AuthProvider>
       </body>

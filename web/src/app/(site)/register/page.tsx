@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
 
 export default function RegisterPage() {
   return (
-    <AuthShell title="StartupHealer Welcomes You!" subtitle="create new account">
+    <AuthShell wide>
       <RegisterForm />
     </AuthShell>
   );

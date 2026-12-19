@@ -1,106 +1,147 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FaFacebookF, FaInstagram, FaLinkedinIn, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
-import { site } from "@/data/site";
+import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
+import { mainNav, mapsLink } from "@/data/site";
+import { defaultCompany, telHref } from "@/data/company";
+import { getCompany, type Company } from "@/lib/company";
+import Icon from "@/components/site/Icon";
 import CurrentYear from "./CurrentYear";
 
-// Footer styled after startuphealer.com (values read from the live site):
-// white background, 2px cyan-200 top border, gray-800 text / gray-600 body copy, cyan→emerald gradient
-// headings, cyan-600 link hover, gradient social buttons and a cyan-50 → emerald-50 → green-50 copyright bar.
-const quickLinks = [
-  { name: "Home", href: "/", bullet: "text-cyan-500" },
-  { name: "About", href: "/about", bullet: "text-emerald-500" },
-  { name: "Services", href: "/services", bullet: "text-teal-500" },
-  { name: "Testimonials", href: "/success-stories", bullet: "text-green-500" },
-  { name: "FAQ", href: "/faq", bullet: "text-cyan-500" },
-  { name: "Contact", href: "/contact", bullet: "text-emerald-500" },
+const services = mainNav.find((n) => n.name === "Services")?.children ?? [];
+const resources = mainNav.find((n) => n.name === "Resources")?.children ?? [];
+const company = [
+  { name: "About Us", href: "/about" },
+  { name: "Success Stories", href: "/success-stories" },
+  { name: "Contact", href: "/contact" },
+  { name: "Become a Partner", href: "/contact?topic=partnership#contact-form" },
 ];
-
-const socials = [
-  { href: site.socials.facebook, label: "Facebook", Icon: FaFacebookF, tint: "from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700" },
-  { href: site.socials.instagram, label: "Instagram", Icon: FaInstagram, tint: "from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700" },
-  { href: site.socials.linkedin, label: "LinkedIn", Icon: FaLinkedinIn, tint: "from-green-500 to-green-600 hover:from-green-600 hover:to-green-700" },
-];
-
-const heading = "mb-4 bg-gradient-to-r from-cyan-600 to-emerald-600 bg-clip-text text-xl font-bold text-transparent";
-
+// Five-column navy footer of the approved design. Company name, logo, tagline, contact details and social links
+// come from Admin → Company Details (src/lib/company.ts, defaults in src/data/company.ts).
+// The details are loaded inside <Suspense>: when the API is unreachable, getCompany() caches its fallback only
+// briefly, which makes it request-time data. The footer with the default details is the prerendered fallback,
+// so every page still builds (and shows a full footer) even if the API is down.
 export default function Footer() {
   return (
-    <footer className="border-t-2 border-cyan-200 bg-white text-gray-800">
-      <div className="container-x grid grid-cols-1 gap-10 py-12 md:grid-cols-3 md:gap-8">
-        {/* Brand */}
-        <div>
-          <Image src="/images/logo.jpeg" alt="StartupHealer Logo" width={306} height={160} className="mb-4 h-20 w-auto" />
-          <p className="mb-6 leading-relaxed text-gray-600">{site.shortAbout}</p>
-          <div className="flex gap-4">
-            {socials.map(({ href, label, Icon, tint }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className={`rounded-full bg-gradient-to-r p-3 text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${tint}`}
-              >
-                <Icon aria-hidden />
-              </a>
-            ))}
-          </div>
-        </div>
+    <Suspense fallback={<FooterView c={{ ...defaultCompany, logoUrl: null }} />}>
+      <CompanyFooter />
+    </Suspense>
+  );
+}
 
-        {/* Quick links */}
-        <div>
-          <h3 className={heading}>Quick Links</h3>
-          <ul className="space-y-2 text-gray-600">
-            {quickLinks.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="group inline-flex items-center transition-colors duration-200 hover:text-cyan-600">
-                  <span className={`mr-2 transition-transform duration-200 group-hover:translate-x-1 ${l.bullet}`} aria-hidden>
-                    ›
-                  </span>
-                  {l.name}
-                </Link>
+async function CompanyFooter() {
+  return <FooterView c={await getCompany()} />;
+}
+
+function FooterView({ c }: { c: Company }) {
+  const socials = [
+    { key: "fb", name: "Facebook", href: c.socials.facebook, Icon: FaFacebookF },
+    { key: "ig", name: "Instagram", href: c.socials.instagram, Icon: FaInstagram },
+    { key: "li", name: "LinkedIn", href: c.socials.linkedin, Icon: FaLinkedinIn },
+  ].filter((s) => s.href); // an empty link hides that icon
+  return (
+    <footer className="ft">
+      <div className="wrap">
+        <div className="ft-grid">
+          <div className="ft-brand">
+            <Link className="logo" href="/">
+              {c.logoUrl ? (
+                // Uploaded logo served by the API (same origin); plain <img> keeps its own aspect ratio.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="ft-logo-up" src={c.logoUrl} alt={`${c.name} logo`} height={38} loading="lazy" decoding="async" />
+              ) : (
+                <Image src="/images/logo.jpeg" alt={`${c.name} logo`} width={73} height={38} />
+              )}
+              <span className="word">{c.name}</span>
+            </Link>
+            {c.tagline && <p>{c.tagline}</p>}
+            {socials.length > 0 && (
+              <ul className="ft-soc" aria-label={`${c.name} on social media`}>
+                {/* Instagram's official gradient, used as the Instagram icon's fill (see .ft-soc a.ig in site.css). */}
+                <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
+                  <linearGradient id="ft-ig-grad" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0" stopColor="#FEDA75" />
+                    <stop offset=".25" stopColor="#FA7E1E" />
+                    <stop offset=".5" stopColor="#D62976" />
+                    <stop offset=".75" stopColor="#962FBF" />
+                    <stop offset="1" stopColor="#4F5BD5" />
+                  </linearGradient>
+                </svg>
+                {socials.map((s) => (
+                  <li key={s.key}>
+                    <a className={s.key} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${c.name} on ${s.name} (opens in a new tab)`} title={s.name}>
+                      <s.Icon aria-hidden="true" focusable="false" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <h2>Services</h2>
+            <ul>
+              {services.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>Company</h2>
+            <ul>
+              {company.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              {resources.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>Contact</h2>
+            <ul className="ft-ci">
+              <li>
+                <Icon name="phone" size={17} />
+                <a href={telHref(c.phone)}>{c.phone}</a>
               </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h3 className={heading}>Contact Us</h3>
-          <div className="mb-6 overflow-hidden rounded-lg border-2 border-cyan-200 shadow-md">
-            <iframe
-              title="StartupHealer Location"
-              src={site.mapEmbed}
-              className="block h-[180px] w-full border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-          <div className="mb-4 flex items-center gap-3 text-gray-600">
-            <FaPhoneAlt className="shrink-0 text-lg text-cyan-600" aria-hidden />
-            <a href={site.phoneHref} className="font-medium transition-colors duration-200 hover:text-cyan-600">
-              {site.phone}
-            </a>
-          </div>
-          <div className="mb-4 flex items-center gap-3 text-gray-600">
-            <FaEnvelope className="shrink-0 text-lg text-emerald-600" aria-hidden />
-            <a href={`mailto:${site.email}`} className="break-all font-medium transition-colors duration-200 hover:text-cyan-600">
-              {site.email}
-            </a>
-          </div>
-          <div className="flex items-start gap-3 text-gray-600">
-            <FaMapMarkerAlt className="mt-1 shrink-0 text-xl text-green-600" aria-hidden />
-            <address className="not-italic leading-relaxed">{site.address.full}</address>
+              <li>
+                <Icon name="mail" size={17} />
+                <a href={`mailto:${c.email}`}>{c.email}</a>
+              </li>
+              {c.address && (
+                <li>
+                  <Icon name="pin" size={17} />
+                  <address style={{ fontStyle: "normal" }}>
+                    <a href={mapsLink(c.address)} target="_blank" rel="noopener noreferrer" aria-label={`${c.address} (open in Google Maps, new tab)`}>
+                      {c.address}
+                    </a>
+                  </address>
+                </li>
+              )}
+              {c.hours && (
+                <li>
+                  <Icon name="clock" size={17} />
+                  <span>{c.hours}</span>
+                </li>
+              )}
+            </ul>
           </div>
         </div>
-      </div>
-
-      <div className="border-t border-cyan-200 bg-gradient-to-r from-cyan-50 via-emerald-50 to-green-50 py-4 text-center">
-        <p className="px-4 text-sm text-gray-600">
-          © <CurrentYear />{" "}
-          <span className="bg-gradient-to-r from-cyan-600 to-emerald-600 bg-clip-text font-semibold text-transparent">StartupHealer</span>. All rights reserved.
-        </p>
+        <div className="ft-bar">
+          <span>
+            © <CurrentYear /> {c.name}. All rights reserved.
+          </span>
+        </div>
       </div>
     </footer>
   );

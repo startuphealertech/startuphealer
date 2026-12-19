@@ -1,50 +1,32 @@
 "use client";
 
 import { useId, useState } from "react";
-import { FaPlus } from "react-icons/fa";
 
-// Accordion: one answer open at a time, animated open/close (grid-rows), keyboard accessible
-// (each question is a real <button> with aria-expanded / aria-controls).
+// FAQ accordion of the approved design: numbered questions, all closed by default, animated open/close
+// (grid-rows), keyboard accessible (each question is a real <button> with aria-expanded / aria-controls).
+// Answers stay in the HTML, so crawlers see them. Used by /services and /faq.
 export default function ServicesFaq({ faqs }: { faqs: { q: string; a: string }[] }) {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number[]>([]);
   const base = useId();
+  const toggle = (i: number) => setOpen((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]));
   return (
-    <div className="space-y-3">
+    <div className="acc">
       {faqs.map((f, i) => {
-        const isOpen = open === i;
+        const isOpen = open.includes(i);
         const btnId = `${base}-q${i}`;
         const panelId = `${base}-a${i}`;
         return (
-          <div key={f.q} className={`overflow-hidden rounded-2xl border bg-white transition ${isOpen ? "border-emerald-300 shadow-md" : "border-slate-200"}`}>
+          <div key={f.q} className={`acc-i${isOpen ? " open" : ""}`}>
             <h3>
-              <button
-                id={btnId}
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => setOpen(isOpen ? null : i)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-navy-900 transition hover:bg-emerald-50/60 focus-visible:bg-emerald-50 focus-visible:outline-none sm:px-6 sm:py-5"
-              >
-                <span>{f.q}</span>
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition duration-300 ${
-                    isOpen ? "rotate-45 bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700"
-                  }`}
-                  aria-hidden
-                >
-                  <FaPlus size={12} />
-                </span>
+              <button type="button" className="acc-b" id={btnId} aria-expanded={isOpen} aria-controls={panelId} onClick={() => toggle(i)}>
+                <span className="acc-n">{String(i + 1).padStart(2, "0")}</span>
+                <span className="acc-q">{f.q}</span>
+                <span className="acc-x" aria-hidden="true" />
               </button>
             </h3>
-            <div
-              id={panelId}
-              role="region"
-              aria-labelledby={btnId}
-              inert={!isOpen}
-              className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-            >
-              <div className="overflow-hidden">
-                <p className="px-5 pb-5 leading-relaxed text-slate-600 sm:px-6">{f.a}</p>
+            <div className="acc-p" id={panelId} role="region" aria-labelledby={btnId}>
+              <div>
+                <p>{f.a}</p>
               </div>
             </div>
           </div>

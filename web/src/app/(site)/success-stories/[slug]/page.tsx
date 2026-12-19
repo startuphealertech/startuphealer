@@ -1,12 +1,15 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { FaArrowLeft, FaCheck, FaCheckCircle, FaQuoteLeft, FaWhatsapp } from "react-icons/fa";
 import { FiArrowUpRight } from "react-icons/fi";
 import { stories, getStory, storyServices, journeyStages } from "@/data/stories";
-import { whatsappLink } from "@/data/site";
+import { SITE_URL, whatsappLink } from "@/data/site";
 import { pageMetadata, breadcrumbJsonLd } from "@/lib/seo";
-import { CtaBanner, Stars } from "@/components/ui/Sections";
+import { CtaPanel, PageBanner, PageBannerSkeleton, Stars } from "@/components/ui/Sections";
+import ConsultationButton from "@/components/consultation/ConsultationButton";
+import Icon from "@/components/site/Icon";
 import JsonLd from "@/components/JsonLd";
 import ServiceIcon from "@/components/ServiceIcon";
 import ServiceEnquiryForm from "@/components/services/ServiceEnquiryForm";
@@ -37,7 +40,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function StoryDetailPage({ params }: Props) {
+// `params` is read inside <Suspense> so the route keeps one shared shell for instant navigations
+// (Next.js 16: https://nextjs.org/docs/messages/instant-shell-url-data).
+export default function StoryDetailPage({ params }: Props) {
+  return (
+    <Suspense fallback={<PageBannerSkeleton />}>
+      <StoryDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function StoryDetailContent({ params }: Props) {
   const { slug } = await params;
   const s = getStory(slug);
   if (!s) notFound();
@@ -47,8 +60,24 @@ export default async function StoryDetailPage({ params }: Props) {
   const more = [1, 2, 3].map((n) => stories[(idx + n) % stories.length]);
   const interest = linked[0]?.title ?? s.services.join(", ");
 
+  const url = `${SITE_URL}/success-stories/${s.slug}`;
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: `${s.company} — ${s.headline}`,
+          description: s.summary,
+          url,
+          mainEntityOfPage: url,
+          image: `${SITE_URL}/images/success.jpg`,
+          about: { "@type": "Organization", name: s.company },
+          author: { "@id": `${SITE_URL}/#organization` },
+          publisher: { "@id": `${SITE_URL}/#organization` },
+          inLanguage: "en-IN",
+        }}
+      />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -57,34 +86,30 @@ export default async function StoryDetailPage({ params }: Props) {
         ])}
       />
 
-      {/* Hero */}
-      <section className="container-x pb-12 pt-8 sm:pt-12">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500">
-          <Link href="/" className="hover:text-cyan-700">Home</Link> /{" "}
-          <Link href="/success-stories" className="hover:text-cyan-700">Success Stories</Link> /{" "}
-          <span className="text-slate-800">{s.company}</span>
-        </nav>
-        <div className="grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
-              {s.category}
-              {s.industry ? ` · ${s.industry}` : ""}
-            </p>
-            <h1 className="mt-3 text-3xl font-bold leading-tight text-slate-900 sm:text-5xl">{s.headline}</h1>
-            <p className="mt-4 text-lg text-slate-600">{s.summary}</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {s.services.map((t) => (
-                <span key={t} className="rounded-full border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-700">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-          <StoryCover story={s} className="h-56 rounded-3xl border border-slate-200 sm:h-64" />
-        </div>
-      </section>
+      {/* Banner (approved design's page banner, as on the Success Stories page) */}
+      <PageBanner
+        image="/images/success.jpg"
+        imageAlt="Two colleagues celebrating a milestone in the office"
+        crumb="Success Stories"
+        title={s.headline}
+        sub={`${s.company} · ${s.category}${s.industry ? ` · ${s.industry}` : ""}`}
+        text={s.summary}
+      >
+        <ConsultationButton service={linked[0]?.title} className="btn btn-p">
+          Get Results Like These <Icon name="arrow" size={17} />
+        </ConsultationButton>
+        <Link className="btn btn-o" href="/success-stories">
+          All Success Stories <Icon name="arrow" size={17} />
+        </Link>
+      </PageBanner>
 
-      <section className="container-x grid gap-8 pb-16 lg:grid-cols-[1fr_320px]">
+      <div className="wrap sd-tags" aria-label="Services used">
+        {s.services.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
+
+      <section className="wrap grid gap-8 pb-16 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           {/* Client's words */}
           <figure className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
@@ -135,7 +160,7 @@ export default async function StoryDetailPage({ params }: Props) {
             <div className="mt-6 grid grid-cols-5 gap-1 rounded-xl bg-slate-50 p-3" aria-label="All stages completed">
               {journeyStages.map((stage) => (
                 <span key={stage.label} className="flex flex-col items-center text-center">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 text-[10px] text-white" aria-hidden>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-gradient text-[10px] text-white" aria-hidden>
                     <FaCheck />
                   </span>
                   <span className="mt-1.5 text-[11px] font-semibold text-slate-600 sm:text-xs">
@@ -186,7 +211,7 @@ export default async function StoryDetailPage({ params }: Props) {
         <div className="container-x">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h2 className="font-display text-2xl font-bold text-slate-900">More success stories</h2>
-            <Link href="/success-stories" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 hover:text-emerald-700">
+            <Link href="/success-stories" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-emerald-700">
               <FaArrowLeft aria-hidden /> All stories
             </Link>
           </div>
@@ -209,13 +234,17 @@ export default async function StoryDetailPage({ params }: Props) {
         </div>
       </section>
 
-      <CtaBanner
-        original
+      <CtaPanel
         title="Want results like these?"
-        description="Book a free consultation and we'll map out the registrations, certifications and schemes your startup qualifies for."
-        primary={{ href: "/contact", label: "Book a Free Consultation" }}
-        secondary={{ href: "/services", label: "View Our Services" }}
-      />
+        text="Book a free consultation and we'll map out the registrations, certifications and schemes your startup qualifies for."
+      >
+        <ConsultationButton className="btn btn-w">
+          Book a Free Consultation <Icon name="arrow" size={17} />
+        </ConsultationButton>
+        <Link className="btn btn-o" href="/services">
+          View Our Services <Icon name="arrow" size={17} />
+        </Link>
+      </CtaPanel>
     </>
   );
 }

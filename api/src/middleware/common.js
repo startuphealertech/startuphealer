@@ -9,11 +9,18 @@ export const validate = (schema) => (req, _res, next) => {
   next();
 };
 
+// Public, read-only website content (Home page text, Our Partners list and logos). The website server fetches
+// these for every visitor from one address, so counting them per IP made the whole site share one 300-request
+// budget and the Partners section failed with 429 once it ran out. They are cheap cached reads; everything else
+// (auth, admin, forms, chatbot) stays limited.
+const PUBLIC_READS = [/^\/partners\/?$/, /^\/partners\/[a-f0-9]{24}\/logo\/?$/, /^\/content\/[a-z-]+\/?$/, /^\/content\/company\/logo\/?$/];
+
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
+  skip: (req) => req.method === 'GET' && PUBLIC_READS.some((re) => re.test(req.path)),
 });
 
 // Stricter limit for auth & public form endpoints (brute force / spam protection).
@@ -41,6 +48,9 @@ export function errorHandler(err, _req, res, _next) {
   if (err?.code === 11000) {
     const field = Object.keys(err.keyValue || {})[0] || 'field';
     return res.status(409).json({ success: false, message: `An account with this ${field} already exists` });
+  }
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({ success: false, message: 'The upload is too large (logos: max 512 KB)' });
   }
   if (err?.name === 'CastError') {
     return res.status(400).json({ success: false, message: 'Invalid id' });

@@ -134,7 +134,7 @@ export default function LeadMagnetPopup() {
           <FaTimes />
         </button>
         <div className="grid sm:grid-cols-5">
-          <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-cyan-500 via-emerald-500 to-green-500 p-6 text-white sm:col-span-2 sm:flex">
+          <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-6 text-white sm:col-span-2 sm:flex">
             <Image src="/images/leaf.png" alt="" width={300} height={225} className="pointer-events-none absolute -bottom-10 -right-14 w-64 opacity-30" />
             <FaGift size={34} />
             <div>

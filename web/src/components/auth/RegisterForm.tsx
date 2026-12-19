@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FaInfoCircle } from "react-icons/fa";
 import { api, ApiClientError, type User } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
+import Field from "@/components/site/Field";
+import Icon from "@/components/site/Icon";
 import PasswordInput from "./PasswordInput";
 
 function strength(p: string) {
@@ -18,8 +20,8 @@ function strength(p: string) {
   return Math.min(4, s);
 }
 const strengthLabel = ["Too short", "Weak", "Okay", "Good", "Strong"];
-const strengthColor = ["bg-red-400", "bg-orange-400", "bg-amber-400", "bg-emerald-400", "bg-emerald-600"];
 
+// Create-account form (POST /auth/register), styled like the design's login popup.
 export default function RegisterForm() {
   const router = useRouter();
   const { setUser } = useAuth();
@@ -51,9 +53,9 @@ export default function RegisterForm() {
       confirmPassword: String(fd.get("confirmPassword") || ""),
     };
     const e = validate(d);
+    if (fd.get("terms") !== "on") e.terms = "Please accept the terms to continue";
     setErrors(e);
-    if (Object.keys(e).length) return;
-    if (fd.get("terms") !== "on") return setFormError("Please accept the terms to continue");
+    if (Object.keys(e).length) return setFormError(Object.values(e)[0]);
 
     setLoading(true);
     try {
@@ -73,77 +75,78 @@ export default function RegisterForm() {
     }
   }
 
-  const err = (k: string) => (errors[k] ? <p className="mt-1 text-xs text-red-600">{errors[k]}</p> : null);
   const s = strength(pwd);
 
   return (
     <>
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="firstName" className="label">First Name *</label>
-            <input id="firstName" name="firstName" autoComplete="given-name" className="input" aria-invalid={!!errors.firstName} />
-            {err("firstName")}
+      <div className="md-head lg-head">
+        <Image src="/images/logo.jpeg" alt="" width={64} height={34} />
+        <h1>Create your account</h1>
+        <p>Join StartupHealer and get expert help for registrations, compliance and funding.</p>
+      </div>
+      <form onSubmit={onSubmit} className={`md-form${formError ? " has-err" : ""}`} noValidate>
+        <Field id="rg-first" label="First Name" required error={errors.firstName}>
+          <input id="rg-first" name="firstName" autoComplete="given-name" placeholder="First name" aria-invalid={!!errors.firstName} />
+        </Field>
+        <Field id="rg-last" label="Last Name" optional>
+          <input id="rg-last" name="lastName" autoComplete="family-name" placeholder="Last name" />
+        </Field>
+        <Field id="rg-email" label="Email" required full error={errors.email}>
+          <div className="inp-ic">
+            <Icon name="mail" />
+            <input id="rg-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" aria-invalid={!!errors.email} />
           </div>
-          <div>
-            <label htmlFor="lastName" className="label">Last Name</label>
-            <input id="lastName" name="lastName" autoComplete="family-name" className="input" />
+        </Field>
+        <Field id="rg-phone" label="Contact Number" required full error={errors.contactNumber}>
+          <div className="inp-ic">
+            <Icon name="phone" />
+            <input
+              id="rg-phone"
+              name="contactNumber"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              autoComplete="tel-national"
+              placeholder="10-digit mobile number"
+              aria-invalid={!!errors.contactNumber}
+            />
           </div>
-        </div>
-        <div>
-          <label htmlFor="email" className="label">Email Address *</label>
-          <input id="email" name="email" type="email" autoComplete="email" className="input" aria-invalid={!!errors.email} />
-          {err("email")}
-        </div>
-        <div>
-          <label htmlFor="contactNumber" className="label">Contact Number *</label>
-          <div className="flex">
-            <span className="flex items-center rounded-l-xl border-[1.5px] border-r-0 border-slate-300 bg-slate-50 px-3 text-slate-500">+91</span>
-            <input id="contactNumber" name="contactNumber" type="tel" inputMode="numeric" maxLength={10} autoComplete="tel-national" className="input !rounded-l-none" aria-invalid={!!errors.contactNumber} />
-          </div>
-          {err("contactNumber")}
-        </div>
-        <div>
-          <label htmlFor="password" className="label">Password *</label>
-          <PasswordInput id="password" name="password" autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} aria-invalid={!!errors.password} />
+        </Field>
+        <Field id="rg-pw" label="Password" required error={errors.password}>
+          <PasswordInput id="rg-pw" name="password" autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} aria-invalid={!!errors.password} />
           {pwd && (
-            <div className="mt-2 flex items-center gap-2">
-              <div className="flex flex-1 gap-1">
-                {[0, 1, 2, 3].map((i) => (
-                  <span key={i} className={`h-1.5 flex-1 rounded-full ${i < s ? strengthColor[s] : "bg-slate-200"}`} />
-                ))}
-              </div>
-              <span className="text-xs text-slate-500">{strengthLabel[s]}</span>
-            </div>
+            <span className="pw-meter" data-s={s}>
+              {[0, 1, 2, 3].map((i) => (
+                <i key={i} className={i < s ? "on" : ""} />
+              ))}
+              <small>{strengthLabel[s]}</small>
+            </span>
           )}
-          {err("password")}
+        </Field>
+        <Field id="rg-pw2" label="Confirm Password" required error={errors.confirmPassword}>
+          <PasswordInput id="rg-pw2" name="confirmPassword" autoComplete="new-password" aria-invalid={!!errors.confirmPassword} />
+        </Field>
+        <div className={`fld full${errors.terms ? " bad" : ""}`}>
+          <label className="agree">
+            <input type="checkbox" name="terms" defaultChecked />
+            <span>I agree to StartupHealer&apos;s terms and to be contacted about my account.</span>
+          </label>
         </div>
-        <div>
-          <label htmlFor="confirmPassword" className="label">Confirm Password *</label>
-          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" aria-invalid={!!errors.confirmPassword} />
-          {err("confirmPassword")}
-        </div>
-
-        <p className="flex items-start gap-2 rounded-lg bg-cyan-50 p-3 text-xs text-cyan-800">
-          <FaInfoCircle className="mt-0.5 shrink-0" /> Email OTP verification is coming soon. For now you can sign up with email & password.
+        <p className="md-msg full" role="alert">
+          {formError}
         </p>
-
-        <label className="flex items-start gap-2 text-sm text-slate-600">
-          <input type="checkbox" name="terms" defaultChecked className="mt-0.5 h-4 w-4 accent-emerald-600" />
-          I agree to StartupHealer&apos;s terms and to be contacted about my account.
-        </label>
-
-        {formError && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{formError}</p>}
-        <button type="submit" disabled={loading} className="btn btn-primary w-full">
-          {loading ? "Processing..." : "Create an account"}
-        </button>
+        <div className="full">
+          <button type="submit" disabled={loading} aria-busy={loading} className="btn btn-p block">
+            {loading ? "Processing…" : "Create an account"} <Icon name="arrow" />
+          </button>
+        </div>
+        <p className="lg-alt full">
+          Already have an account?{" "}
+          <Link className="lnk" href="/login">
+            Log in
+          </Link>
+        </p>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-600">
-        Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-emerald-700 hover:underline">
-          Sign in
-        </Link>
-      </p>
     </>
   );
 }

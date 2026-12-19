@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL, site } from "@/data/site";
+import { SITE_URL, mapsLink, site } from "@/data/site";
 
 type PageSeo = {
   title: string;
@@ -23,7 +23,7 @@ export function pageMetadata({ title, description, path, keywords, noindex }: Pa
       description,
       siteName: site.name,
       locale: "en_IN",
-      images: [{ url: "/images/logo.jpeg", width: 768, height: 400, alt: site.name }],
+      images: [{ url: "/images/logo.jpeg", width: 773, height: 405, alt: site.name }],
     },
     twitter: {
       card: "summary_large_image",
@@ -49,16 +49,28 @@ export const organizationJsonLd = {
   priceRange: "₹1,000 - ₹25,000+",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "P NO 8, near VPM Classes, B yojna, Radha Kunj, Mansarovar",
+    streetAddress: site.address.street,
     addressLocality: site.address.locality,
     addressRegion: site.address.region,
     postalCode: site.address.postalCode,
     addressCountry: site.address.country,
   },
-  geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng },
+  // No GeoCoordinates: the office moved and verified coordinates for it are not on file; hasMap points to the address.
+  hasMap: mapsLink(),
   areaServed: { "@type": "Country", name: "India" },
   sameAs: [site.socials.facebook, site.socials.instagram, site.socials.linkedin],
-  aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", bestRating: "5", reviewCount: "8" },
+  // No aggregateRating / review here: Google does not allow a business to mark up ratings of itself on its own
+  // site ("self-serving reviews") and may apply a manual action. The testimonials stay visible on the pages.
+};
+
+export const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: site.name,
+  url: SITE_URL,
+  inLanguage: "en-IN",
+  publisher: { "@id": `${SITE_URL}/#organization` },
 };
 
 export const breadcrumbJsonLd = (items: { name: string; path: string }[]) => ({

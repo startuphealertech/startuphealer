@@ -5,7 +5,7 @@ import { openConsultation } from "./ConsultationModal";
 /** Any "Book a Free Consultation"-style CTA. All instances open the same popup. */
 export default function ConsultationButton({
   children = "Book a Free Consultation",
-  className = "btn btn-primary",
+  className = "btn btn-p",
   category,
   service,
   onClick,

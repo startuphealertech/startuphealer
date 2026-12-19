@@ -5,7 +5,7 @@ import type { Story, StoryCategory } from "@/data/stories";
 // Branded cover art for a story card / detail hero. Uses the client's real logo when `story.logo`
 // is set; otherwise a clean monogram illustration (no stock photos pretending to be the client).
 const theme: Record<StoryCategory, { bg: string; tile: string; Icon: typeof FaAward }> = {
-  Registration: { bg: "bg-cyan-50", tile: "bg-cyan-600", Icon: FaCertificate },
+  Registration: { bg: "bg-brand-50", tile: "bg-brand-600", Icon: FaCertificate },
   Certification: { bg: "bg-emerald-50", tile: "bg-emerald-600", Icon: FaAward },
   "Incubation & Schemes": { bg: "bg-teal-50", tile: "bg-teal-600", Icon: FaRocket },
 };

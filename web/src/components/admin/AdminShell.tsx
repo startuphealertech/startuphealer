@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FaTachometerAlt, FaBullseye, FaEnvelopeOpenText, FaUsers, FaComments, FaSignOutAlt, FaBars, FaTimes, FaGlobe, FaEdit } from "react-icons/fa";
+import { FaTachometerAlt, FaBullseye, FaEnvelopeOpenText, FaUsers, FaComments, FaSignOutAlt, FaBars, FaTimes, FaGlobe, FaEdit, FaHandshake, FaBuilding } from "react-icons/fa";
 import { useAuth } from "@/components/AuthProvider";
 
 const nav = [
@@ -14,6 +14,8 @@ const nav = [
   { href: "/admin/chats", label: "Chatbot", Icon: FaComments },
   { href: "/admin/users", label: "Users", Icon: FaUsers },
   { href: "/admin/content", label: "Homepage", Icon: FaEdit },
+  { href: "/admin/partners", label: "Partners", Icon: FaHandshake },
+  { href: "/admin/settings", label: "Company Details", Icon: FaBuilding },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
@@ -50,14 +52,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           key={href}
           href={href}
           className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-            active(href) ? "bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow" : "text-slate-300 hover:bg-slate-800"
+            active(href) ? "bg-brand-gradient text-white shadow" : "text-slate-300 hover:bg-navy-800"
           }`}
         >
           <Icon /> {label}
         </Link>
       ))}
       <div className="mt-auto space-y-1 border-t border-slate-800 pt-4">
-        <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800">
+        <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 hover:bg-navy-800">
           <FaGlobe /> View website
         </Link>
         <button
@@ -65,7 +67,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             await logout();
             router.replace("/login");
           }}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-red-300 hover:bg-slate-800"
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-red-300 hover:bg-navy-800"
         >
           <FaSignOutAlt /> Logout
         </button>
@@ -74,10 +76,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   );
 
   return (
-    <div className="min-h-dvh bg-slate-100">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 bg-slate-950 lg:block">{Sidebar}</aside>
+    <div className="min-h-dvh bg-mist">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 bg-navy-900 lg:block">{Sidebar}</aside>
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-950 transition-transform lg:hidden ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-navy-900 transition-transform lg:hidden ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <button onClick={() => setOpen(false)} className="absolute right-3 top-3 p-2 text-slate-400" aria-label="Close menu">
           <FaTimes />
         </button>

@@ -1,19 +1,29 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiClientError, type User } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
 import { safeNext } from "@/lib/redirect";
+import { site } from "@/data/site";
+import Field from "@/components/site/Field";
+import Icon from "@/components/site/Icon";
 import PasswordInput from "./PasswordInput";
 
-export default function LoginForm() {
+/**
+ * Login form of the approved design (login popup). Used by the header popup (components/auth/LoginModal)
+ * and the /login page. Signs in via POST /auth/login, then goes to ?next=… or to /admin (admins) / /profile.
+ * `idPrefix` keeps element ids unique when both are on the same page.
+ */
+export default function LoginForm({ idPrefix = "lg", titleTag: Title = "h2", onDone }: { idPrefix?: string; titleTag?: "h1" | "h2"; onDone?: () => void }) {
   const router = useRouter();
   const { setUser } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [forgot, setForgot] = useState(false);
+  const [bad, setBad] = useState<{ email?: string; password?: string }>({});
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,7 +31,12 @@ export default function LoginForm() {
     const fd = new FormData(e.currentTarget);
     const email = String(fd.get("email") || "").trim();
     const password = String(fd.get("password") || "");
-    if (!email || !password) return setError("Please fill in all fields");
+    const errs = {
+      email: !email ? "Please enter your email address." : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "Enter a valid email address." : undefined,
+      password: password ? undefined : "Please enter your password.",
+    };
+    setBad(errs);
+    if (errs.email || errs.password) return setError("Please fill in all fields");
     setLoading(true);
     try {
       const { user } = await api<{ user: User }>("/auth/login", {
@@ -29,6 +44,7 @@ export default function LoginForm() {
         body: { email, password, remember: fd.get("remember") === "on" },
       });
       setUser(user);
+      onDone?.();
       router.replace(safeNext(user.role === "admin" ? "/admin" : "/profile"));
       router.refresh();
     } catch (err) {
@@ -37,41 +53,61 @@ export default function LoginForm() {
     }
   }
 
+  const id = (n: string) => `${idPrefix}-${n}`;
+
   return (
     <>
-      <form onSubmit={onSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="email" className="label">Email Address</label>
-          <input id="email" name="email" type="email" required autoComplete="email" className="input" placeholder="you@example.com" />
-        </div>
-        <div>
-          <label htmlFor="password" className="label">Password</label>
-          <PasswordInput id="password" name="password" required autoComplete="current-password" placeholder="••••••••" />
-        </div>
-        <div className="flex items-center justify-between text-sm">
-          <label className="flex items-center gap-2 text-slate-600">
-            <input type="checkbox" name="remember" defaultChecked className="h-4 w-4 accent-emerald-600" /> Remember me
+      <div className="md-head lg-head">
+        <Image src="/images/logo.jpeg" alt="" width={64} height={34} />
+        <Title id={id("title")}>Welcome back</Title>
+        <p>Log in to your {site.name} account.</p>
+      </div>
+      <form className={`lg-form${error ? " has-err" : ""}`} noValidate onSubmit={onSubmit}>
+        <Field id={id("email")} label="Email" error={bad.email}>
+          <div className="inp-ic">
+            <Icon name="mail" />
+            <input id={id("email")} name="email" type="email" required autoComplete="email" placeholder="you@example.com" aria-invalid={bad.email ? true : undefined} />
+          </div>
+        </Field>
+        <Field id={id("pw")} label="Password" error={bad.password}>
+          <PasswordInput
+            id={id("pw")}
+            name="password"
+            required
+            autoComplete="current-password"
+            placeholder="Your password"
+            aria-invalid={bad.password ? true : undefined}
+          />
+        </Field>
+        <div className="lg-row">
+          <label className="agree">
+            <input type="checkbox" name="remember" defaultChecked />
+            <span>Remember me</span>
           </label>
-          <button type="button" onClick={() => setForgot(true)} className="font-medium text-cyan-700 hover:underline">
-            Forgot Password?
+          <button type="button" className="lnk" onClick={() => setForgot(true)}>
+            Forgot password?
           </button>
         </div>
         {forgot && (
-          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800" role="status">
-            Password reset via email OTP is coming soon. Meanwhile, please contact support at sales@startuphealer.com.
+          <p className="lg-note" role="status">
+            <Icon name="clock" size={14} /> Password reset via email OTP is coming soon. Meanwhile, please contact {site.email}.
           </p>
         )}
-        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
-        <button type="submit" disabled={loading} className="btn btn-primary w-full">
-          {loading ? "Signing in..." : "Log in"}
+        {error && (
+          <p className="md-msg" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="btn btn-p block" type="submit" disabled={loading} aria-busy={loading}>
+          {loading ? "Logging in…" : "Log In"} <Icon name="arrow" />
         </button>
+        <p className="lg-alt">
+          New to {site.name}?{" "}
+          <Link className="lnk" href="/register" onClick={onDone}>
+            Create an account
+          </Link>
+        </p>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-600">
-        Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-semibold text-emerald-700 hover:underline">
-          Create an account
-        </Link>
-      </p>
     </>
   );
 }

@@ -74,13 +74,6 @@ export const successStories = [
   },
 ];
 
-export const storyStats = [
-  { value: "500+", label: "Happy Clients" },
-  { value: "4.9/5", label: "Average Rating" },
-  { value: "95%", label: "Success Rate" },
-  { value: "100%", label: "Client Satisfaction" },
-];
-
 // First four are the original site FAQs; the rest are built from the site's own service/pricing content.
 export const faqs = [
   {
@@ -149,43 +142,6 @@ export const faqs = [
     category: "Support & Contact",
     question: "Which areas do you serve?",
     answer:
-      "We are based in Mansarovar, Jaipur (Rajasthan) and support founders across India — most of our work is done online.",
+      "We are based in Tonk Phatak, Jaipur (Rajasthan) and support founders across India — most of our work is done online.",
   },
-];
-
-export const team = [
-  {
-    name: "Lalit Paliwal",
-    role: "Founder & CEO",
-    bio: "Visionary leader with 10+ years in startup ecosystem and business strategy.",
-    expertise: ["Strategy", "Funding", "Mentorship"],
-  },
-  {
-    name: "Amit Kumar",
-    role: "Co-Founder & COO",
-    bio: "Operations expert specializing in compliance, legal frameworks, and process optimization.",
-    expertise: ["Operations", "Compliance", "Legal"],
-  },
-  {
-    name: "Priya Singh",
-    role: "Lead Startup Consultant",
-    bio: "Growth strategist helping startups scale through digital marketing and brand development.",
-    expertise: ["Marketing", "Branding", "Growth"],
-  },
-];
-
-export const offerings = [
-  { title: "Startup Strategy & Mentorship", desc: "Clarity sessions to shape your idea into a sustainable model." },
-  { title: "Pitch & Funding Support", desc: "From deck design to investor readiness and introductions." },
-  { title: "Brand & Market Launch", desc: "Helping you build a story that sells, not just a logo that looks good." },
-  { title: "Legal & Compliance Guidance", desc: "Simplifying company formation, documentation, and registrations." },
-  { title: "Growth & Digital Presence", desc: "Practical marketing strategies that attract customers, not just clicks." },
-  { title: "End-to-End Support", desc: "Everything under one roof — from registration to funding and marketing." },
-];
-
-// Partners / ecosystem associations. Replace `logo` with real logo files in /public/partners when available.
-export const partners = [
-  // TODO: confirm official names/descriptions/logos with the client before going live.
-  { name: "ISPM", full: "ISPM", desc: "Our trusted ecosystem partner.", logo: "" },
-  { name: "NIMS", full: "NIMS", desc: "Our trusted ecosystem partner.", logo: "" },
 ];

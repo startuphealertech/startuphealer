@@ -46,6 +46,13 @@ export function createApp() {
     next();
   });
   v1.use(apiLimiter);
+  // Every v1 route reads MongoDB: while it is not connected, answer at once with 503 instead of letting the
+  // request wait on Mongoose's command buffer (callers such as the web's partner list time out after 4 s).
+  v1.use((_req, res, next) => {
+    if (mongoose.connection.readyState === 1) return next();
+    res.set('Retry-After', '10');
+    res.status(503).json({ success: false, message: 'The database is not available right now. Please try again shortly.' });
+  });
   v1.get('/', (_req, res) => res.json({ ok: true, version: 'v1' }));
   v1.use('/auth', authRoutes);
   v1.use('/admin', adminRoutes);
