@@ -155,6 +155,38 @@ const titled = (n, label) =>
 // Number of listed services per category card (fixed, each maps to an existing service page).
 const SERVICE_ITEM_COUNTS = [4, 2, 1, 2];
 
+// Admin → Company Details (footer & contact details). Social links may be left empty to hide that icon.
+const companyPhone = z
+  .string({ error: 'Contact phone number is required' })
+  .trim()
+  .min(1, 'Contact phone number is required')
+  .max(30, 'Contact phone number is too long')
+  .refine((v) => /^\+?[\d\s()-]+$/.test(v) && v.replace(/\D/g, '').length >= 10 && v.replace(/\D/g, '').length <= 15, {
+    message: 'Please enter a valid phone number (10–15 digits, e.g. +91 96103 32259)',
+  });
+const socialUrl = (label, hosts) =>
+  z
+    .string()
+    .trim()
+    .max(300, `${label} URL is too long`)
+    .refine((v) => v === '' || (/^https:\/\/\S+$/.test(v) && hosts.some((h) => new URL(v).hostname.replace(/^www\./, '').endsWith(h))), {
+      message: `${label} URL must be an https:// link to ${hosts[0]}`,
+    });
+export const companyContentSchema = z.object({
+  name: reqText(80, 'Company name'),
+  tagline: reqText(200, 'Company tagline'),
+  description: optText(600, 'Company description'),
+  email: z.string({ error: 'Contact email is required' }).pipe(email),
+  phone: companyPhone,
+  address: reqText(400, 'Office address'),
+  hours: reqText(80, 'Business hours'),
+  socials: z.object({
+    facebook: socialUrl('Facebook', ['facebook.com', 'fb.com']),
+    instagram: socialUrl('Instagram', ['instagram.com']),
+    linkedin: socialUrl('LinkedIn', ['linkedin.com']),
+  }),
+});
+
 export const homeContentSchema = z.object({
   hero: z.object({
     heading: reqText(120, 'Hero heading'),
@@ -241,16 +273,7 @@ export const homeContentSchema = z.object({
     heading: reqText(160, 'Partners heading'),
     description: optText(300, 'Partners text'),
     cta: reqText(40, 'Partners button'),
-    items: z
-      .array(
-        z.object({
-          name: reqText(120, 'Partner name'),
-          logo: imageSrc('Partner logo', false),
-          desc: optText(200, 'Partner description'),
-          url: webUrl('Partner website'),
-        }),
-      )
-      .max(12, 'At most 12 partners'),
+    // The partner list itself is managed in Admin → Partners (Partner model), not here.
   }),
 });
 
@@ -280,4 +303,28 @@ export const contactUpdateSchema = z.object({
 export const userUpdateSchema = z.object({
   role: z.enum(['user', 'admin']).optional(),
   isActive: z.boolean().optional(),
+});
+
+/* ---------- Partners (Admin → Partners) ---------- */
+const partnerFields = {
+  name: reqText(120, 'Partner name'),
+  description: optText(300, 'Partner description'),
+  websiteUrl: webUrl('Partner website'),
+  order: z.coerce
+    .number({ error: 'Display order must be a number' })
+    .int({ error: 'Display order must be a whole number' })
+    .min(0, { error: 'Display order must be 0 or more' })
+    .max(9999, { error: 'Display order must be 9999 or less' }),
+  isActive: z.boolean(),
+};
+export const partnerCreateSchema = z.object({
+  ...partnerFields,
+  description: partnerFields.description.default(''),
+  websiteUrl: partnerFields.websiteUrl.default(''),
+  order: partnerFields.order.optional(),
+  isActive: partnerFields.isActive.default(true),
+});
+export const partnerUpdateSchema = z.object(partnerFields).partial();
+export const partnerOrderSchema = z.object({
+  ids: z.array(z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id')).min(1).max(500),
 });

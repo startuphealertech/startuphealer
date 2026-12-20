@@ -137,7 +137,7 @@ export default function Chatbot() {
               <div key={i} className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                    m.from === "user" ? "rounded-br-sm bg-cyan-600 text-white" : "rounded-bl-sm bg-white text-slate-700 shadow-sm"
+                    m.from === "user" ? "rounded-br-sm bg-brand-600 text-white" : "rounded-bl-sm bg-white text-slate-700 shadow-sm"
                   }`}
                 >
                   {m.text}
@@ -176,7 +176,7 @@ export default function Chatbot() {
           {last?.from === "bot" && last.quickReplies && last.quickReplies.length > 0 && !typing && (
             <div className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-white px-3 py-2">
               {last.quickReplies.map((q) => (
-                <button key={q} onClick={() => send(q)} className="shrink-0 rounded-full border border-cyan-200 px-3 py-1.5 text-xs font-medium text-cyan-700 hover:bg-cyan-50">
+                <button key={q} onClick={() => send(q)} className="shrink-0 rounded-full border border-emerald-200 px-3 py-1.5 text-xs font-medium text-brand-600 hover:bg-brand-50">
                   {q}
                 </button>
               ))}

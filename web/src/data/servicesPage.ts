@@ -257,17 +257,19 @@ export const servicesFaqs = [
 ];
 
 export const finalCta = {
-  heading: "Ready to Start Your Business Journey?",
-  description: "Talk to our startup expert today. We will understand your needs and guide you to the right solution.",
+  // "Final website-wide conversion section" of StartupHealer_Detailed_Service_Page_Content-20.docx.
+  heading: "Ready to Take the Next Step in Your Business Journey?",
+  description:
+    "Tell us what you are building and where you need support. The StartupHealer team will understand your requirements and help you identify the next practical steps.",
   consult: "Book a Free Consultation",
   call: "Call Us Now",
   whatsapp: "Chat on WhatsApp",
 };
 
 export const servicesSeo = {
-  title: "Our Services – Startup Registration, Compliance, Funding & Digital Marketing | StartupHealer",
+  title: "Startup Registration, Compliance & Funding Services | StartupHealer",
   description:
-    "Explore StartupHealer services: Startup India, MSME, GST and Company Registration, Trademark, ISO 9001:2015, funding support, website design and digital marketing. Book a free consultation.",
+    "StartupHealer services: Startup India, MSME, GST, company and trademark registration, ISO 9001, funding support, websites and digital marketing.",
 };
 
 /* ---------- helpers ---------- */

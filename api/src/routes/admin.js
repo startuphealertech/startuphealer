@@ -1,12 +1,22 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { Lead, LEAD_SOURCES, LEAD_STATUSES } from '../models/Lead.js';
 import { Contact } from '../models/Contact.js';
 import { User } from '../models/User.js';
 import { ChatSession } from '../models/ChatSession.js';
-import { SiteContent, CONTENT_KEYS } from '../models/SiteContent.js';
+import { SiteContent, CONTENT_KEYS, companyLogoUrl } from '../models/SiteContent.js';
+import { Partner, LOGO_TYPES, LOGO_MAX_BYTES } from '../models/Partner.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/common.js';
-import { leadUpdateSchema, contactUpdateSchema, userUpdateSchema, homeContentSchema } from '../validators.js';
+import {
+  leadUpdateSchema,
+  contactUpdateSchema,
+  userUpdateSchema,
+  homeContentSchema,
+  companyContentSchema,
+  partnerCreateSchema,
+  partnerUpdateSchema,
+  partnerOrderSchema,
+} from '../validators.js';
 import { ApiError, ok, paginate, escapeRegex } from '../utils/http.js';
 
 const router = Router();
@@ -134,7 +144,7 @@ router.get('/chats', async (req, res) => {
 });
 
 /* ---------- Website content (Admin → Homepage) ---------- */
-const contentSchemas = { home: homeContentSchema };
+const contentSchemas = { home: homeContentSchema, company: companyContentSchema };
 const contentKey = (req) => {
   if (!CONTENT_KEYS.includes(req.params.key)) throw new ApiError(404, 'Content not found');
   return req.params.key;
@@ -142,7 +152,7 @@ const contentKey = (req) => {
 
 router.get('/content/:key', async (req, res) => {
   const doc = await SiteContent.findOne({ key: contentKey(req) }).populate('updatedBy', 'firstName lastName email').lean();
-  ok(res, { content: doc?.data ?? null, updatedAt: doc?.updatedAt ?? null, updatedBy: doc?.updatedBy ?? null });
+  ok(res, { content: doc?.data ?? null, updatedAt: doc?.updatedAt ?? null, updatedBy: doc?.updatedBy ?? null, logoUrl: companyLogoUrl(doc) });
 });
 
 router.put('/content/:key', async (req, res) => {
@@ -160,6 +170,106 @@ router.put('/content/:key', async (req, res) => {
 router.delete('/content/:key', async (req, res) => {
   await SiteContent.deleteOne({ key: contentKey(req) });
   ok(res, { deleted: true });
+});
+
+/* ---------- Partners (Home page "Our Partners") ---------- */
+router.get('/partners', async (req, res) => {
+  const filter = searchFilter(req.query.q, ['name']);
+  const items = await Partner.find(filter).sort({ order: 1, createdAt: 1 }).limit(500);
+  ok(res, { items: items.map((p) => p.toPublic()), total: await Partner.countDocuments() });
+});
+
+router.post('/partners', validate(partnerCreateSchema), async (req, res) => {
+  const data = { ...req.body };
+  if (data.order === undefined) {
+    const last = await Partner.findOne().sort({ order: -1 }).select('order').lean();
+    data.order = Math.min(9999, (last?.order ?? 0) + 1); // new partners go to the end
+  }
+  const partner = await Partner.create(data);
+  ok(res, { partner: partner.toPublic() }, 201);
+});
+
+// Saves a new display order: `ids` in the wanted order become 1, 2, 3...
+router.put('/partners/order', validate(partnerOrderSchema), async (req, res) => {
+  await Partner.bulkWrite(req.body.ids.map((id, i) => ({ updateOne: { filter: { _id: id }, update: { $set: { order: i + 1 } } } })));
+  ok(res, { updated: req.body.ids.length });
+});
+
+router.patch('/partners/:id', validate(partnerUpdateSchema), async (req, res) => {
+  const partner = await Partner.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true, runValidators: true });
+  if (!partner) throw new ApiError(404, 'Partner not found');
+  ok(res, { partner: partner.toPublic() });
+});
+
+router.delete('/partners/:id', async (req, res) => {
+  const partner = await Partner.findByIdAndDelete(req.params.id);
+  if (!partner) throw new ApiError(404, 'Partner not found');
+  ok(res, { deleted: true });
+});
+
+// Logo upload: the request body is the image file itself (Content-Type image/png, image/jpeg or image/webp).
+// SVG is not accepted (it can carry scripts). The file's first bytes must match its declared type.
+const MAGIC = {
+  'image/png': (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  'image/jpeg': (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  'image/webp': (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP',
+};
+router.put(
+  '/partners/:id/logo',
+  express.raw({ type: () => true, limit: LOGO_MAX_BYTES }),
+  async (req, res) => {
+    const type = String(req.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!LOGO_TYPES.includes(type)) throw new ApiError(415, 'Logo must be a PNG, JPG or WebP image');
+    const data = req.body;
+    if (!Buffer.isBuffer(data) || !data.length) throw new ApiError(400, 'No image received');
+    if (!MAGIC[type](data)) throw new ApiError(400, 'This file is not a valid PNG, JPG or WebP image');
+    const partner = await Partner.findByIdAndUpdate(
+      req.params.id,
+      { $set: { logo: { data, contentType: type, size: data.length } }, $inc: { logoVersion: 1 } },
+      { new: true },
+    );
+    if (!partner) throw new ApiError(404, 'Partner not found');
+    ok(res, { partner: partner.toPublic() });
+  },
+);
+
+// Company logo (Admin → Company Details): same rules as partner logos. The company details must be saved first.
+router.put(
+  '/content/company/logo',
+  express.raw({ type: () => true, limit: LOGO_MAX_BYTES }),
+  async (req, res) => {
+    const type = String(req.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!LOGO_TYPES.includes(type)) throw new ApiError(415, 'Logo must be a PNG, JPG or WebP image');
+    const data = req.body;
+    if (!Buffer.isBuffer(data) || !data.length) throw new ApiError(400, 'No image received');
+    if (!MAGIC[type](data)) throw new ApiError(400, 'This file is not a valid PNG, JPG or WebP image');
+    const doc = await SiteContent.findOneAndUpdate(
+      { key: 'company' },
+      { $set: { logo: { data, contentType: type, size: data.length }, updatedBy: req.user._id }, $inc: { logoVersion: 1 } },
+      { new: true },
+    );
+    if (!doc) throw new ApiError(409, 'Save the company details first, then upload the logo');
+    ok(res, { logoUrl: companyLogoUrl(doc) });
+  },
+);
+
+router.delete('/content/company/logo', async (req, res) => {
+  const doc = await SiteContent.findOneAndUpdate(
+    { key: 'company' },
+    { $set: { logo: { data: null, contentType: null, size: 0 }, updatedBy: req.user._id }, $inc: { logoVersion: 1 } },
+    { new: true },
+  );
+  ok(res, { logoUrl: companyLogoUrl(doc) });
+});
+
+router.delete('/partners/:id/logo', async (req, res) => {
+  const partner = await Partner.findByIdAndUpdate(
+    req.params.id,
+    { $set: { logo: { data: null, contentType: null, size: 0 } }, $inc: { logoVersion: 1 } },
+    { new: true },
+  );
+  if (!partner) throw new ApiError(404, 'Partner not found');
+  ok(res, { partner: partner.toPublic() });
 });
 
 export default router;

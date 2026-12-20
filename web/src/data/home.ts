@@ -3,7 +3,7 @@
 // Two kinds of data live here:
 //  1. FIXED STRUCTURE (code-managed): page URLs, icons, the popup's dropdown options. Changing these could break
 //     navigation or form validation, so they are not editable in the admin panel.
-//  2. `defaultHomeContent`: all text, numbers, images, team members and partners. Admins can override it in
+//  2. `defaultHomeContent`: all text, numbers, images and team members (partners: Admin → Partners). Admins can override it in
 //     Admin → Homepage (stored in MongoDB, collection `sitecontents`, key "home"). These defaults are used until
 //     something is saved there, and whenever the API cannot be reached.
 // The shape of `HomeContent` must stay in sync with `homeContentSchema` in api/src/validators.js.
@@ -78,15 +78,6 @@ export type TeamMember = {
   linkedin: string;
 };
 
-export type Partner = {
-  name: string;
-  /** "/images/partners/x.png" or https:// URL. Empty = placeholder icon. */
-  logo: string;
-  desc: string;
-  /** Optional website; when set the card opens it in a new tab. */
-  url: string;
-};
-
 export type HomeContent = {
   hero: {
     heading: string;
@@ -120,7 +111,8 @@ export type HomeContent = {
     cards: TitledText[];
   };
   team: { eyebrow: string; heading: string; description: string; cta: string; members: TeamMember[] };
-  partners: { eyebrow: string; heading: string; description: string; cta: string; items: Partner[] };
+  /** Section text only; the partners themselves are managed in Admin → Partners (MongoDB `partners`). */
+  partners: { eyebrow: string; heading: string; description: string; cta: string };
 };
 
 export const defaultHomeContent: HomeContent = {
@@ -132,9 +124,9 @@ export const defaultHomeContent: HomeContent = {
     primaryCta: "Talk to a Startup Expert",
     secondaryCta: "Explore Our Services",
     handwritten: "Your Idea. Our Support.",
-    // Sample stock photo (Unsplash licence). The PDF asks for real team photos on the live site.
-    imageSrc: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1400&q=80",
-    imageAlt: "Startup founders working together on laptops around a table",
+    // Photo of the approved design (Unsplash licence). The PDF asks for real team photos on the live site.
+    imageSrc: "/images/d1-hero-founder-team.jpg",
+    imageAlt: "A smiling founder working on a laptop with his team behind him",
   },
   // PDF note: "Please check the numbers (500+, 95%, 4.9/5, 50+) are correct before publishing."
   numbers: [
@@ -178,25 +170,14 @@ export const defaultHomeContent: HomeContent = {
     eyebrow: "Build Your Digital Presence",
     heading: "Digital Marketing Services",
     description: "",
+    // The PDF (Section 4A) lists only these six titles; short descriptions can be added in Admin → Homepage.
     items: [
-      {
-        title: "Paid Advertising & Performance Marketing",
-        desc: "Google, Meta and LinkedIn ad campaigns planned and optimised for leads and sales, not just clicks.",
-      },
-      {
-        title: "SEO & Search Engine Optimisation",
-        desc: "Keyword research, on-page improvements and content that help customers find your business on Google.",
-      },
-      { title: "Social Media & Content Marketing", desc: "Consistent posts, creatives and content calendars that build trust with your audience." },
-      { title: "Website & Conversion Optimisation", desc: "Faster pages, clearer messaging and better forms that turn more visitors into enquiries." },
-      {
-        title: "Marketing Automation & Customer Engagement",
-        desc: "Email, WhatsApp and CRM workflows that follow up with leads and keep customers coming back.",
-      },
-      {
-        title: "Analytics, Tracking & Growth Strategy",
-        desc: "Conversion tracking, reports and clear insights that show what is working and where to invest next.",
-      },
+      { title: "Paid Advertising & Performance Marketing", desc: "" },
+      { title: "SEO & Search Engine Optimisation", desc: "" },
+      { title: "Social Media & Content Marketing", desc: "" },
+      { title: "Website & Conversion Optimisation", desc: "" },
+      { title: "Marketing Automation & Customer Engagement", desc: "" },
+      { title: "Analytics, Tracking & Growth Strategy", desc: "" },
     ],
   },
   why: {
@@ -204,8 +185,8 @@ export const defaultHomeContent: HomeContent = {
     heading: "Good Businesses Need the Right People.",
     subheading: "And that’s where we come in.",
     description: "Starting and growing a business can feel overwhelming — with so many decisions, rules and moving parts.",
-    // Sample stock photo (Unsplash licence): a small team around a laptop. Replace with a real team photo.
-    imageSrc: "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1200&q=80",
+    // Photo of the approved design (Unsplash licence): a small team around a laptop. Replace with a real team photo.
+    imageSrc: "/images/mentoring.jpg",
     imageAlt: "A small team smiling and talking around a laptop",
     cards: [
       { title: "We Listen First", desc: "Understand your business, goals and challenges before suggesting solutions." },
@@ -234,7 +215,7 @@ export const defaultHomeContent: HomeContent = {
         name: "Amit Kumar",
         role: "Co-Founder & COO",
         about: "Making the complicated stuff simpler, from business registrations and compliance to keeping operations on track.",
-        skills: ["Operations", "Compliance", "Legal", "Documentation"],
+        skills: ["Operations", "Compliance", "Legal Documentation"],
         photo: "",
         linkedin: "",
       },
@@ -250,16 +231,10 @@ export const defaultHomeContent: HomeContent = {
   },
   partners: {
     eyebrow: "OUR PARTNERS",
-    heading: "Trusted by the Best. Backed by Strong Partnerships.",
-    description: "We work with leading organisations to bring you better funding, compliance and growth opportunities.",
+    heading: "Trusted Partners. Stronger Possibilities.",
+    description:
+      "We collaborate with trusted institutions and organisations to support startups, entrepreneurs, and businesses through their growth journey.",
     cta: "Become a Partner",
-    // PLACEHOLDERS from the PDF — replace with real partner details in Admin → Homepage.
-    items: [
-      { name: "Partner Name 1", logo: "", desc: "", url: "" },
-      { name: "Partner Name 2", logo: "", desc: "", url: "" },
-      { name: "Partner Name 3", logo: "", desc: "", url: "" },
-      { name: "Partner Name 4", logo: "", desc: "", url: "" },
-    ],
   },
 };
 

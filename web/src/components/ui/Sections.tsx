@@ -1,105 +1,214 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FaStar } from "react-icons/fa";
+import Icon from "@/components/site/Icon";
 
-export function PageHero({
-  eyebrow,
+/* ------------------------------------------------------------------------------------------------
+ * Building blocks of the approved "Concept 01 · Elegant Gradient" design (styles: components/site/site.css)
+ * ---------------------------------------------------------------------------------------------- */
+
+// Words the design shows in the green gradient. Headings can be edited in the admin panel, so the gradient
+// is applied only when the heading still ends with one of these phrases.
+const GRADIENT_ENDINGS = ["Business Journey?", "Under One Roof.", "the Right People.", "Clear Support.", "We Care."];
+
+/** Heading text with the design's gradient on its closing words (explicit `highlight`, or a known ending). */
+export function GradientText({ text, highlight }: { text: string; highlight?: string }) {
+  const end = highlight ?? GRADIENT_ENDINGS.find((e) => text.endsWith(e) && text.length > e.length);
+  if (!end || !text.endsWith(end)) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, text.length - end.length)}
+      <span className="gt">{end}</span>
+    </>
+  );
+}
+
+/** Small uppercase label with an optional numbered gradient badge ("01 Your Business Journey"). */
+export function Label({ num, children, light = false }: { num?: string; children: React.ReactNode; light?: boolean }) {
+  return (
+    <span className={`lbl${light ? " lt" : ""}`}>
+      {num && <b>{num}</b>}
+      {children}
+    </span>
+  );
+}
+
+/** Section heading: label + h2 on the left and a short text on the right (`center` = stacked, centred). */
+export function SectionHead({
+  id,
+  num,
+  label,
   title,
   highlight,
-  description,
+  text,
+  center = false,
+}: {
+  id?: string;
+  num?: string;
+  label: string;
+  title: string;
+  highlight?: string;
+  text?: string;
+  center?: boolean;
+}) {
+  return (
+    <div className={`sh${center ? " c" : ""}`}>
+      <div className="sh-l">
+        <Label num={num}>{label}</Label>
+        <h2 id={id}>
+          <GradientText text={title} highlight={highlight} />
+        </h2>
+      </div>
+      {text && <p className="sh-t">{text}</p>}
+    </div>
+  );
+}
+
+/** Inner-page banner: rounded navy panel, photo on the right, breadcrumb, h1, texts and buttons. */
+export function PageBanner({
+  image,
+  imageAlt,
+  crumb,
+  trail = [],
+  title,
+  sub,
+  text,
   children,
 }: {
-  eyebrow?: string;
+  image: string;
+  imageAlt: string;
+  crumb: string;
+  /** Breadcrumb links between Home and the current page, e.g. [{ name: "Services", href: "/services" }]. */
+  trail?: { name: string; href: string }[];
   title: string;
-  highlight: string;
-  description: string;
+  sub?: string;
+  text?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-cyan-50/60 via-white/40 to-emerald-50/60">
-      <Image
-        src="/images/leaf.png"
-        alt=""
-        width={520}
-        height={390}
-        className="pointer-events-none absolute -right-24 -top-10 w-72 opacity-25 sm:w-[420px]"
-        aria-hidden
-      />
-      <div className="container-x relative py-14 text-center sm:py-20">
-        {eyebrow && <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-emerald-600">{eyebrow}</p>}
-        <h1 className="text-3xl font-bold text-slate-900 sm:text-5xl">
-          {title} <span className="text-gradient">{highlight}</span>
-        </h1>
-        <div className="mx-auto mt-4 h-1.5 w-28 rounded-full bg-brand-gradient" />
-        <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">{description}</p>
-        {children}
+    <section className="pb" aria-label="Page banner">
+      <div className="pb-frame">
+        <Image className="pb-img" src={image} alt={imageAlt} width={1600} height={1067} sizes="(max-width: 980px) 50vw, 62vw" priority />
+        <Image className="pb-leaf" src="/images/leaf.png" alt="" width={460} height={345} loading="eager" aria-hidden />
+        <div className="wrap pb-in">
+          <nav className="crumb" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">
+              <Icon name="chevron" size={14} />
+            </span>
+            {trail.map((t) => (
+              <Fragment key={t.href}>
+                <Link href={t.href}>{t.name}</Link>
+                <span aria-hidden="true">
+                  <Icon name="chevron" size={14} />
+                </span>
+              </Fragment>
+            ))}
+            <span aria-current="page">{crumb}</span>
+          </nav>
+          <h1>{title}</h1>
+          {sub && <p className="pb-sub">{sub}</p>}
+          {text && <p className="pb-text">{text}</p>}
+          {children && <div className="btns">{children}</div>}
+        </div>
       </div>
     </section>
   );
 }
 
-export function SectionHeading({ title, highlight, description }: { title: string; highlight: string; description?: string }) {
+/** Placeholder with PageBanner's frame, for Suspense fallbacks on slug pages (keeps the layout from jumping). */
+export function PageBannerSkeleton() {
   return (
-    <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
-      <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">
-        {title} <span className="text-gradient">{highlight}</span>
-      </h2>
-      <div className="mx-auto mt-4 h-1.5 w-24 rounded-full bg-brand-gradient" />
-      {description && <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">{description}</p>}
-    </div>
+    <section className="pb" aria-hidden>
+      <div className="pb-frame" style={{ minHeight: 420 }} />
+    </section>
   );
 }
 
-// Rotating 3D certificate cube (Home page, after "Why Choose" — as on startuphealer.com; also used on About).
-// Styles: .cube / .cube-scene--full in globals.css. Defaults render the Home page cube exactly as before.
-// `splitFade` (About page) splits each label into characters that fade in/out in a staggered loop.
-const CUBE_FACES = [
-  ["front", "Startup India"],
-  ["back", "MSME"],
-  ["right", "GST"],
-  ["left", "ISO 9001"],
-  ["top", "Trademark"],
-  ["bottom", "Funding"],
-] as const;
-
-function SplitFadeText({ text }: { text: string }) {
-  let i = 0;
+/** Closing call-to-action: green gradient panel with two leaves; optional label and white checklist card. */
+export function CtaPanel({
+  id,
+  num,
+  label,
+  title,
+  text,
+  list,
+  children,
+}: {
+  id?: string;
+  num?: string;
+  label?: string;
+  title: string;
+  text: string;
+  /** White "In your free consultation" card on the right. */
+  list?: { title: string; items: string[] };
+  children: React.ReactNode;
+}) {
   return (
-    <span className="split-fade">
-      {text.split(" ").map((word, w) => (
-        <span key={w}>
-          {w > 0 && " "}
-          {/* keep each word together so labels only wrap between words */}
-          <span className="whitespace-nowrap">
-            {[...word].map((ch) => (
-              <span key={i} className="split-fade-char" style={{ "--i": i++ } as React.CSSProperties}>
-                {ch}
-              </span>
-            ))}
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-export function CertificateCube({ className = "px-4 py-16 sm:py-20", splitFade = false }: { className?: string; splitFade?: boolean }) {
-  return (
-    <div
-      className={`cube-scene cube-scene--full flex justify-center ${className}`}
-      role="img"
-      aria-label="Certifications we help with: Startup India, MSME, GST, ISO 9001, Trademark, Funding"
-    >
-      <div className="cube" aria-hidden>
-        {CUBE_FACES.map(([face, label]) => (
-          <div key={face} className={`face ${face}`}>
-            {splitFade ? <SplitFadeText text={label} /> : label}
+    <section className="sec fcta" id={id}>
+      <div className="wrap">
+        <div className={`fc-panel rv${list ? "" : " slim"}`}>
+          <Image className="fc-leaf l1" src="/images/leaf.png" alt="" width={256} height={192} aria-hidden />
+          <Image className="fc-leaf l2" src="/images/leaf.png" alt="" width={256} height={192} aria-hidden />
+          <div className="fc-txt">
+            {label && (
+              <Label num={num} light>
+                {label}
+              </Label>
+            )}
+            <h2>{title}</h2>
+            <p>{text}</p>
+            <div className="btns">{children}</div>
           </div>
-        ))}
+          {list && (
+            <div className="fc-list">
+              <p>{list.title}</p>
+              <ul>
+                {list.items.map((it) => (
+                  <li key={it}>
+                    <Icon name="checkCircle" />
+                    <span>{it}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
+    </section>
+  );
+}
+
+/** "View services" category cards (Services → Choose the Support You Need; About → What We Do). */
+export function CategoryCards({ cards }: { cards: { href: string; image?: string; icon: React.ComponentProps<typeof Icon>["name"]; title: string; text: string }[] }) {
+  return (
+    <div className="ch-grid">
+      {cards.map((c, i) => (
+        <Link key={c.href} className={c.image ? "ch rv" : "ch no-img rv"} href={c.href} style={{ "--d": `${i * 70}ms` } as React.CSSProperties}>
+          {c.image && (
+            <span className="ch-img">
+              <Image src={c.image} alt="" width={600} height={375} sizes="(max-width: 680px) 100vw, (max-width: 1120px) 50vw, 300px" />
+            </span>
+          )}
+          <span className="ch-b">
+            <span className="ch-ic">
+              <Icon name={c.icon} size={24} />
+            </span>
+            <span className="ch-n" aria-hidden="true">0{i + 1}</span>
+            <b>{c.title}</b>
+            <span className="ch-t">{c.text}</span>
+            <span className="ch-go">
+              View services <Icon name="arrow" size={15} />
+            </span>
+          </span>
+        </Link>
+      ))}
     </div>
   );
 }
+
+/* ---------- used by pages outside the design set (service / story detail, profile) ---------- */
 
 // Always renders 5 stars: filled (amber) up to the rating, grey for the rest.
 export function Stars({ n = 5, className = "" }: { n?: number; className?: string }) {
@@ -113,72 +222,18 @@ export function Stars({ n = 5, className = "" }: { n?: number; className?: strin
   );
 }
 
-export function CtaBanner({
-  title,
-  description,
-  primary,
-  secondary,
-  original = false,
-}: {
-  title: string;
-  description: string;
-  primary: { href: string; label: string };
-  secondary?: { href: string; label: string };
-  /** Starting-project design (darker gradient + leaf artwork). Used by the restored About / Success Stories pages. */
-  original?: boolean;
-}) {
-  if (original) {
-    return (
-      <section className="container-x py-14 sm:py-20">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-cyan-600 via-emerald-600 to-green-600 px-6 py-12 text-center text-white sm:px-12 sm:py-16">
-          <Image src="/images/leaf.png" alt="" width={400} height={300} className="pointer-events-none absolute -bottom-16 -left-16 w-64 opacity-20" aria-hidden />
-          <Image src="/images/leaf.png" alt="" width={400} height={300} className="pointer-events-none absolute -right-16 -top-16 w-64 rotate-180 opacity-20" aria-hidden />
-          <h2 className="relative text-2xl font-bold sm:text-4xl">{title}</h2>
-          <p className="relative mx-auto mt-4 max-w-2xl text-white/90 sm:text-lg">{description}</p>
-          <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href={primary.href} className="btn bg-white text-emerald-700 shadow-sm hover:bg-emerald-50">
-              {primary.label}
-            </Link>
-            {secondary && (
-              <Link href={secondary.href} className="btn border border-white/80 text-white hover:bg-white/10">
-                {secondary.label}
-              </Link>
-            )}
-          </div>
-        </div>
-      </section>
-    );
-  }
-  return (
-    <section className="container-x py-14 sm:py-20">
-      <div className="rounded-3xl bg-gradient-to-r from-cyan-500 via-emerald-500 to-green-500 p-8 text-center text-white shadow-2xl sm:p-12">
-        <h2 className="mb-4 text-3xl font-bold md:text-4xl">{title}</h2>
-        <p className="mx-auto mb-8 max-w-2xl text-lg text-cyan-50">{description}</p>
-        <div className="flex flex-col justify-center gap-4 sm:flex-row">
-          <Link href={primary.href} className="btn bg-white text-cyan-700 shadow-sm hover:bg-cyan-50">
-            {primary.label}
-          </Link>
-          {secondary && (
-            <Link href={secondary.href} className="btn border border-white text-white hover:bg-white hover:text-cyan-700">
-              {secondary.label}
-            </Link>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Initials({ name, className = "" }: { name: string; className?: string }) {
-  const initials = name
+export const initialsOf = (name: string) =>
+  name
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())
     .join("");
+
+export function Initials({ name, className = "" }: { name: string; className?: string }) {
   return (
     <div className={`flex items-center justify-center rounded-full bg-brand-gradient font-bold text-white ${className}`} aria-hidden>
-      {initials}
+      {initialsOf(name)}
     </div>
   );
 }

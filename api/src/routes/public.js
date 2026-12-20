@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { Lead } from '../models/Lead.js';
 import { Contact } from '../models/Contact.js';
 import { ChatSession } from '../models/ChatSession.js';
-import { SiteContent, CONTENT_KEYS } from '../models/SiteContent.js';
+import { SiteContent, CONTENT_KEYS, companyLogoUrl } from '../models/SiteContent.js';
+import { Partner } from '../models/Partner.js';
 import { validate, strictLimiter } from '../middleware/common.js';
 import { requireAuth } from '../middleware/auth.js';
 import {
@@ -78,7 +79,37 @@ router.post('/contact', strictLimiter, validate(contactSchema), async (req, res)
 router.get('/content/:key', async (req, res) => {
   if (!CONTENT_KEYS.includes(req.params.key)) throw new ApiError(404, 'Content not found');
   const doc = await SiteContent.findOne({ key: req.params.key }).lean();
-  ok(res, { content: doc?.data ?? null, updatedAt: doc?.updatedAt ?? null });
+  ok(res, { content: doc?.data ?? null, updatedAt: doc?.updatedAt ?? null, ...(req.params.key === 'company' ? { logoUrl: companyLogoUrl(doc) } : {}) });
+});
+
+// Company logo bytes (Admin → Company Details). The URL carries ?v=<logoVersion>, so it can be cached long-term.
+router.get('/content/company/logo', async (_req, res) => {
+  const doc = await SiteContent.findOne({ key: 'company' }).select('+logo.data logo.contentType');
+  if (!doc?.logo?.data?.length || !doc.logo.contentType) throw new ApiError(404, 'Logo not found');
+  res.set({
+    'Content-Type': doc.logo.contentType,
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Content-Security-Policy': "default-src 'none'",
+  });
+  res.send(doc.logo.data);
+});
+
+/* ---------- Partners (Home page "Our Partners", managed in Admin → Partners) ---------- */
+router.get('/partners', async (_req, res) => {
+  const items = await Partner.find({ isActive: true }).sort({ order: 1, createdAt: 1 }).limit(100);
+  ok(res, { items: items.map((p) => p.toPublic()) });
+});
+
+// Logo bytes. The URL carries ?v=<logoVersion>, so it can be cached long-term; the bytes were checked on upload.
+router.get('/partners/:id/logo', async (req, res) => {
+  const p = await Partner.findById(req.params.id).select('+logo.data logo.contentType');
+  if (!p?.logo?.data?.length || !p.logo.contentType) throw new ApiError(404, 'Logo not found');
+  res.set({
+    'Content-Type': p.logo.contentType,
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Content-Security-Policy': "default-src 'none'",
+  });
+  res.send(p.logo.data);
 });
 
 /* ---------- Chatbot ---------- */

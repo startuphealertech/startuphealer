@@ -47,11 +47,8 @@ const nextConfig: NextConfig = {
       // Services page update: renamed / split service pages keep their old links working.
       { source: "/services/web-design-development", destination: "/services/website-design-development", permanent: true },
       { source: "/services/trademark-company-registration", destination: "/services/trademark-registration", permanent: true },
-      // The four service categories are now sections of /services (sticky tab bar) instead of separate pages.
-      { source: "/services/start-your-business", destination: "/services#start-your-business", permanent: true },
-      { source: "/services/protect-and-build-credibility", destination: "/services#protect-and-build-credibility", permanent: true },
-      { source: "/services/raise-funds-and-grow", destination: "/services#raise-funds-and-grow", permanent: true },
-      { source: "/services/build-your-digital-presence", destination: "/services#build-your-digital-presence", permanent: true },
+      // The four service categories have their own detail pages again (/services/<category>, "View Details"),
+      // so they are no longer redirected to their /services sections.
     ];
   },
   async headers() {

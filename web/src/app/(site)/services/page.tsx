@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FaArrowDown, FaArrowRight, FaChevronRight, FaPhoneAlt, FaWhatsapp } from "react-icons/fa";
 import { SITE_URL, site, whatsappLink } from "@/data/site";
 import {
   servicesBanner,
@@ -12,15 +11,20 @@ import {
   finalCta,
   servicesSeo,
   allServiceOffers,
+  type ServiceOffer,
 } from "@/data/servicesPage";
+import { getHomeContent } from "@/lib/homeContent";
 import { pageMetadata, breadcrumbJsonLd } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
-import HomeHeading from "@/components/home/HomeHeading";
+import { CategoryCards, CtaPanel, Label, PageBanner, SectionHead } from "@/components/ui/Sections";
 import ConsultationButton from "@/components/consultation/ConsultationButton";
 import ServicesTabs from "@/components/services/ServicesTabs";
-import ServiceOfferCard from "@/components/services/ServiceOfferCard";
-import ProcessTimeline from "@/components/services/ProcessTimeline";
+import ServiceOfferCard, { BestFor, DM_ICONS, GetStarted, ViewDetails } from "@/components/services/ServiceOfferCard";
 import ServicesFaq from "@/components/services/ServicesFaq";
+import Icon, { type IconName } from "@/components/site/Icon";
+import { LeafCluster } from "@/components/site/BrandLeaf";
+import LeafCard, { leafImage } from "@/components/services/LeafCard";
+import LeafSizer from "@/components/services/LeafSizer";
 
 // Title/description exactly as in the Services page content document. `absolute` skips the
 // site-wide "%s | StartupHealer" template, because the supplied title already ends with "| StartupHealer".
@@ -54,10 +58,88 @@ const faqJsonLd = {
   mainEntity: servicesFaqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
-// Section order (content document): 1 Banner → 2 Choose Your Service (sticky tabs) → 3–6 the four categories
-// → 7 How We Work → 8 FAQs → 9 Final call to action. Every "Get Started" / "Book a Free Consultation" opens the one
-// shared consultation popup (components/consultation), with the service pre-selected where relevant.
-export default function ServicesPage() {
+// Icons per category (same order as serviceSections). The service sections show no photos.
+const CATEGORY_ART: { icon: IconName }[] = [{ icon: "rocket" }, { icon: "shield" }, { icon: "coins" }, { icon: "monitor" }];
+const PROCESS_ICONS: IconName[] = ["ear", "map", "check", "heart"];
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
+
+const CONSULT_LIST = [
+  "We understand your business and goals",
+  "We suggest the right services",
+  "You get a clear roadmap and next steps",
+  "We stay with you as you grow",
+];
+
+// Funding: one wide leaf (its own leaf image) with the content on the left and a photo on the right.
+function FundingCard({ offer, detailsHref }: { offer: ServiceOffer; detailsHref: string }) {
+  return (
+    <LeafCard image={leafImage(offer.slug)} className="fund rv" id={`svc-${offer.slug}`}>
+      <div className="fund-b">
+        <span className="svc-ic">
+          <Icon name="coins" size={26} />
+        </span>
+        <h3>
+          <Link href={`/services/${offer.slug}`}>{offer.name}</Link>
+        </h3>
+        <p className="svc-desc">{offer.description}</p>
+        <p className="svc-h">How we help</p>
+        <ul className="ticks">
+          {offer.help.map((h) => (
+            <li key={h}>
+              <Icon name="checkCircle" />
+              <span>{h}</span>
+            </li>
+          ))}
+        </ul>
+        <BestFor text={offer.bestFor} />
+        <GetStarted offer={offer} before={<ViewDetails href={detailsHref} dark />} />
+      </div>
+      <figure className="fund-img">
+        <Image src="/images/d2-mentor-talk.jpg" alt="A mentor talking a founder through funding options" width={900} height={700} sizes="(max-width: 980px) 100vw, 520px" />
+      </figure>
+    </LeafCard>
+  );
+}
+
+// Digital Marketing: its own leaf image (facing the Website leaf), listing its six service groups (editable in Admin → Homepage → Digital marketing).
+function DigitalMarketingCard({ offer, groups, detailsHref }: { offer: ServiceOffer; groups: string[]; detailsHref: string }) {
+  return (
+    <LeafCard image={leafImage(offer.slug)} mirror className="dm rv" id={`svc-${offer.slug}`}>
+      <div className="dm-head">
+        <span className="svc-ic">
+          <Icon name="megaphone" size={24} />
+        </span>
+        <span className="svc-n" aria-hidden="true">04.2</span>
+      </div>
+      <h3>
+        <Link href={`/services/${offer.slug}`}>{offer.name}</Link>
+      </h3>
+      <p className="svc-desc">{offer.description}</p>
+      <p className="svc-h">{offer.includesIntro}</p>
+      <ol className="dm-grid">
+        {groups.map((g, i) => (
+          <li key={g}>
+            <span className="dm-ic">
+              <Icon name={DM_ICONS[i] ?? "chartUp"} size={20} />
+            </span>
+            <span className="dm-n">0{i + 1}</span>
+            <b>{g}</b>
+          </li>
+        ))}
+      </ol>
+      <BestFor text={offer.bestFor} />
+      <GetStarted offer={offer} before={<ViewDetails href={detailsHref} dark />} />
+    </LeafCard>
+  );
+}
+
+// Services page of the approved design: Banner → Choose the Support You Need → sticky category tabs with the
+// four category sections → Our Process → FAQs → final call to action. Every "Get Started" / "Book a Free
+// Consultation" opens the shared consultation popup, with the service pre-selected where relevant.
+export default async function ServicesPage() {
+  const { digitalMarketing } = await getHomeContent();
+  const dmGroups = digitalMarketing.items.map((d) => d.title);
+
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }])} />
@@ -65,131 +147,134 @@ export default function ServicesPage() {
       <JsonLd data={faqJsonLd} />
 
       {/* ---------- 1. PAGE BANNER ---------- */}
-      <section aria-labelledby="services-h1" className="relative overflow-hidden bg-navy-900 text-white">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.35),transparent_55%)]" aria-hidden />
-        <Image src="/images/leaf.png" alt="" width={520} height={390} className="pointer-events-none absolute -bottom-24 -right-24 w-80 opacity-30 mix-blend-multiply sm:w-[460px]" aria-hidden />
-        <div className="container-x relative py-14 sm:py-20 lg:py-24">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex items-center gap-2 text-sm font-medium text-slate-300">
-              {servicesBanner.breadcrumb.map((b, i) => {
-                const last = i === servicesBanner.breadcrumb.length - 1;
-                return (
-                  <li key={b.href} className="flex items-center gap-2">
-                    {last ? (
-                      <span aria-current="page" className="text-emerald-300">
-                        {b.name}
-                      </span>
-                    ) : (
-                      <>
-                        <Link href={b.href} className="hover:text-white hover:underline">
-                          {b.name}
-                        </Link>
-                        <FaChevronRight size={10} aria-hidden className="text-slate-500" />
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-          <h1 id="services-h1" className="mt-5 text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
-            {servicesBanner.heading}
-          </h1>
-          <div className="mt-5 h-1.5 w-24 rounded-full bg-gradient-to-r from-emerald-400 to-green-400" />
-          <p className="mt-6 max-w-3xl text-xl font-semibold text-emerald-300 sm:text-2xl">{servicesBanner.subheading}</p>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">{servicesBanner.description}</p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <ConsultationButton className="btn btn-primary whitespace-nowrap px-7">
-              {servicesBanner.primaryCta} <FaArrowRight aria-hidden />
-            </ConsultationButton>
-            <a
-              href={`#${chooseSection.id}`}
-              className="btn whitespace-nowrap border-2 border-white/80 px-7 text-white hover:-translate-y-px hover:bg-white hover:text-navy-900"
-            >
-              {servicesBanner.secondaryCta} <FaArrowDown aria-hidden />
-            </a>
-          </div>
-        </div>
-      </section>
+      <PageBanner
+        image="/images/strategy.jpg"
+        imageAlt="A StartupHealer team planning a client roadmap"
+        crumb="Services"
+        title={servicesBanner.heading}
+        sub={servicesBanner.subheading}
+        text={servicesBanner.description}
+      >
+        <ConsultationButton className="btn btn-p">
+          {servicesBanner.primaryCta} <Icon name="arrow" size={17} />
+        </ConsultationButton>
+        <a className="btn btn-o" href={`#${chooseSection.id}`}>
+          {servicesBanner.secondaryCta} <Icon name="chevron" size={17} />
+        </a>
+      </PageBanner>
 
-      {/* ---------- 2. CHOOSE YOUR SERVICE (+ sticky tab bar) ---------- */}
-      <section id={chooseSection.id} aria-labelledby="choose-h" className="scroll-mt-20 bg-white/95 py-14 sm:py-20">
-        <div className="container-x">
-          <HomeHeading id="choose-h" eyebrow={chooseSection.eyebrow} heading={chooseSection.heading} description={chooseSection.description} />
-          <ServicesTabs
-            regionId="service-sections"
-            tabs={serviceSections.map((s) => ({ id: s.id, title: s.title, icon: s.icon, boxText: s.boxText }))}
+      {/* ---------- 2. CHOOSE THE SUPPORT YOU NEED ---------- */}
+      <section className="sec choose" id={chooseSection.id} aria-labelledby="choose-h">
+        <div className="wrap">
+          <SectionHead id="choose-h" center label={chooseSection.eyebrow} title={chooseSection.heading} text={chooseSection.description} />
+          <CategoryCards
+            cards={serviceSections.map((s, i) => ({ href: `#${s.id}`, icon: CATEGORY_ART[i].icon, title: s.title, text: s.boxText }))}
           />
         </div>
       </section>
 
-      {/* ---------- 3–6. SERVICE CATEGORIES ---------- */}
-      <div id="service-sections">
-        {serviceSections.map((sec, i) => (
-          <section
-            key={sec.id}
-            id={sec.id}
-            aria-labelledby={`${sec.id}-h`}
-            // 64px header + 60px tab bar + breathing room, so the heading is never hidden under them
-            className={`scroll-mt-36 py-14 sm:py-20 ${i % 2 === 0 ? "bg-slate-50/95" : "bg-white/95"}`}
-          >
-            <div className="container-x">
-              <HomeHeading id={`${sec.id}-h`} eyebrow={sec.eyebrow} heading={sec.heading} description={sec.description} />
-              <ul className={`grid gap-6 ${sec.services.length > 1 ? "md:grid-cols-2" : "mx-auto max-w-3xl"}`}>
-                {sec.services.map((o) => (
-                  <li key={o.slug} className="reveal">
-                    <ServiceOfferCard offer={o} />
-                  </li>
-                ))}
-              </ul>
+      {/* ---------- 3–6. SERVICE CATEGORIES (+ sticky tab bar) ---------- */}
+      <div className="cat-scope">
+        <LeafSizer />
+        <ServicesTabs tabs={serviceSections.map((s, i) => ({ id: s.id, title: s.title, icon: CATEGORY_ART[i].icon }))} />
+        {serviceSections.map((sec, i) => {
+          const num = `0${i + 1}`;
+          const head = (
+            <div className="cs-txt">
+              <Label num={num}>{sec.title}</Label>
+              <h2 id={`h-${sec.id}`}>{sec.heading}</h2>
+              <p className="lead">{sec.description}</p>
             </div>
-          </section>
-        ))}
+          );
+          return (
+            <section key={sec.id} className={`cat-sec${sec.id === "raise-funds-and-grow" ? " cat-fund" : ""}`} id={sec.id} aria-labelledby={`h-${sec.id}`}>
+              {/* Logo-leaf decoration behind the section, a different arrangement per category. */}
+              <LeafCluster variant={(i + 1) as 1 | 2 | 3 | 4} />
+              <div className="wrap">
+                <div className="cs-head only rv">{head}</div>
+
+                {sec.id === "raise-funds-and-grow" ? (
+                  <FundingCard offer={sec.services[0]} detailsHref={`/services/${sec.services[0].slug}`} />
+                ) : sec.id === "build-your-digital-presence" ? (
+                  <div className="dp-grid">
+                    <ServiceOfferCard offer={sec.services[0]} index={`${num}.1`} className="svc-web" detailsHref={`/services/${sec.services[0].slug}`} />
+                    <DigitalMarketingCard offer={sec.services[1]} groups={dmGroups} detailsHref={`/services/${sec.services[1].slug}`} />
+                  </div>
+                ) : (
+                  <div className={`svc-grid n${sec.services.length}`}>
+                    {sec.services.map((o, j) => (
+                      <ServiceOfferCard key={o.slug} offer={o} index={`${num}.${j + 1}`} style={delay(j * 70)} detailsHref={`/services/${o.slug}`} mirror={j % 2 === 1} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })}
       </div>
 
-      {/* ---------- 7. HOW WE WORK ---------- */}
-      <section aria-labelledby="process-h" className="bg-white/95 py-14 sm:py-20">
-        <div className="container-x">
-          <HomeHeading id="process-h" eyebrow={processSection.eyebrow} heading={processSection.heading} description={processSection.description} />
-          <ProcessTimeline steps={processSection.steps} />
+      {/* ---------- 7. OUR PROCESS ---------- */}
+      <section className="sec process" id="process" aria-labelledby="process-h">
+        <div className="wrap">
+          <SectionHead id="process-h" center num="07" label={processSection.eyebrow} title={processSection.heading} text={processSection.description} />
+          <ol className="pr-grid">
+            {processSection.steps.map((s, i) => (
+              <li key={s.title} className="pr rv" style={delay(i * 90)}>
+                <span className="pr-ic">
+                  <Icon name={PROCESS_ICONS[i] ?? "check"} size={24} />
+                </span>
+                <span className="pr-n">Step {i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       {/* ---------- 8. FAQ ---------- */}
-      <section id="faq" aria-labelledby="faq-h" className="scroll-mt-20 bg-slate-50/95 py-14 sm:py-20">
-        <div className="container-x max-w-3xl">
-          <h2 id="faq-h" className="mb-10 text-center text-3xl font-bold text-navy-900 sm:text-4xl">
-            Frequently Asked Questions
-          </h2>
-          <ServicesFaq faqs={servicesFaqs} />
+      <section className="sec faq" id="faq" aria-labelledby="faq-h">
+        <div className="wrap faq-in">
+          <div className="faq-l rv">
+            <Label num="08">FAQs</Label>
+            <h2 id="faq-h">Frequently Asked Questions</h2>
+            <p className="lead">Quick answers about our services, timelines and how we work.</p>
+            <div className="faq-card">
+              <span className="faq-ci">
+                <Icon name="chat" size={22} />
+              </span>
+              <b>Still have a question?</b>
+              <p>Book a free consultation and ask our startup expert directly.</p>
+              <ConsultationButton className="btn btn-p">
+                Book a Free Consultation <Icon name="arrow" size={17} />
+              </ConsultationButton>
+            </div>
+          </div>
+          <div className="faq-r">
+            <ServicesFaq faqs={servicesFaqs} />
+          </div>
         </div>
       </section>
 
       {/* ---------- 9. FINAL CALL TO ACTION ---------- */}
-      <section aria-labelledby="final-cta-h" className="container-x py-14 sm:py-20">
-        <div className="relative overflow-hidden rounded-3xl bg-navy-900 px-6 py-12 text-center text-white shadow-2xl sm:px-12 sm:py-16">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.35),transparent_60%)]" aria-hidden />
-          <h2 id="final-cta-h" className="relative text-3xl font-bold sm:text-4xl">
-            {finalCta.heading}
-          </h2>
-          <p className="relative mx-auto mt-4 max-w-2xl text-slate-300 sm:text-lg">{finalCta.description}</p>
-          <div className="relative mt-9 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
-            <ConsultationButton className="btn btn-primary whitespace-nowrap px-7">{finalCta.consult}</ConsultationButton>
-            {/* Number from src/data/site.ts (same as the header/footer/contact page). */}
-            <a href={site.phoneHref} aria-label={`${finalCta.call}: ${site.phone}`} className="btn whitespace-nowrap border-2 border-white/80 px-7 text-white hover:bg-white hover:text-navy-900">
-              <FaPhoneAlt aria-hidden /> {finalCta.call}
-            </a>
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn whitespace-nowrap bg-[#25D366] px-7 text-white hover:brightness-95"
-            >
-              <FaWhatsapp aria-hidden /> {finalCta.whatsapp}
-            </a>
-          </div>
-        </div>
-      </section>
+      <CtaPanel
+        id="get-started"
+        num="09"
+        label="Free consultation"
+        title={finalCta.heading}
+        text={finalCta.description}
+        list={{ title: "In your free consultation", items: CONSULT_LIST }}
+      >
+        <ConsultationButton className="btn btn-w">
+          {finalCta.consult} <Icon name="arrow" size={17} />
+        </ConsultationButton>
+        <a className="btn btn-o" href={site.phoneHref} aria-label={`${finalCta.call}: ${site.phone}`}>
+          <Icon name="phone" size={17} /> {finalCta.call}
+        </a>
+        <a className="btn btn-o" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={17} /> {finalCta.whatsapp}
+        </a>
+      </CtaPanel>
     </>
   );
 }

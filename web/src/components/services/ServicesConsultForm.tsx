@@ -1,19 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { FaCheckCircle, FaChevronDown } from "react-icons/fa";
 import { api, utmMeta, ApiClientError } from "@/lib/api";
+import Field from "@/components/site/Field";
+import Icon from "@/components/site/Icon";
+import { SERVICE_FORM_COPY } from "@/data/serviceDetails";
 
-// Consultation form on /services and /services/[slug]. Posts to the same /leads endpoint as ServiceEnquiryForm.
-// Pass `options` to show the "Consultation required for" select, or `interest` to fix the service.
+// "Want to Apply?" request form on /services/[slug], in the approved design's form style (`.ct-form` card,
+// `.fld` fields). Posts to the same /leads endpoint as ServiceEnquiryForm. Pass `options` to show the
+// "Consultation required for" select, or `interest` to fix the service.
 export default function ServicesConsultForm({
   options,
   interest,
-  heading,
+  title = "Want to Apply?",
+  text = SERVICE_FORM_COPY.text,
 }: {
   options?: string[];
   interest?: string;
-  heading?: React.ReactNode;
+  title?: string;
+  text?: string;
 }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
@@ -42,131 +47,71 @@ export default function ServicesConsultForm({
       });
       setState("done");
     } catch (err) {
-      setError(
-        err instanceof ApiClientError
-          ? err.message
-          : "Something went wrong. Please try again.",
-      );
+      setError(err instanceof ApiClientError ? err.message : "Something went wrong. Please try again.");
       setState("idle");
     }
   }
 
-  const field = "input";
-
   return (
-    <div className="mb-8 w-full px-4">
-      <div className="rounded-2xl border border-gray-300 bg-white p-4 shadow-xl md:p-8">
-        {heading ?? (
-          <h2
-            style={{ fontFamily: "var(--font-cormorant)" }}
-            className="mb-6 text-center text-2xl font-medium italic md:text-4xl"
-          >
-            Need Help with{" "}
-            <span className="font-bold">Registering, Funding,</span> or
-            <span className="font-bold"> Growing </span>Your Business?
-          </h2>
-        )}
-        {state === "done" ? (
-          <p
-            className="flex items-center justify-center gap-2 py-6 text-center font-semibold text-emerald-700"
-            role="status"
-          >
-            <FaCheckCircle aria-hidden /> Thank you! Our expert will call you
-            shortly.
-          </p>
-        ) : (
-          <form
-            onSubmit={onSubmit}
-            className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-6"
-          >
-            <input
-              type="text"
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-              className="hidden"
-              aria-hidden
-            />
-            <input
-              name="name"
-              required
-              minLength={2}
-              placeholder="Enter Full Name"
-              aria-label="Full name"
-              autoComplete="name"
-              className={field}
-            />
-            <input
-              name="phone"
-              type="tel"
-              required
-              inputMode="numeric"
-              pattern="[6-9][0-9]{9}"
-              maxLength={10}
-              title="10-digit Indian mobile number"
-              placeholder="Enter Phone no."
-              aria-label="Phone number"
-              autoComplete="tel-national"
-              className={field}
-            />
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="Enter Email"
-              aria-label="Email"
-              autoComplete="email"
-              className={field}
-            />
-            <input
-              name="company"
-              placeholder="Enter Company Name"
-              aria-label="Company name"
-              autoComplete="organization"
-              className={field}
-            />
+    <div className="ct-form sd-form" id="apply">
+      <h2>{title}</h2>
+      <p>{text}</p>
+      {state === "done" ? (
+        <div className="ct-done" role="status" style={{ display: "flex" }}>
+          <Icon name="checkCircle" size={22} />
+          <span>
+            <b>{SERVICE_FORM_COPY.success.split(". ")[0]}.</b>
+            <small>{SERVICE_FORM_COPY.success.split(". ").slice(1).join(". ")}</small>
+          </span>
+        </div>
+      ) : (
+        <form onSubmit={onSubmit} className={error ? "has-err" : undefined}>
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" hidden aria-hidden />
+          <div className="ct-fields">
+            <Field id="sd-name" label="Full Name" required full>
+              <input id="sd-name" name="name" required minLength={2} placeholder="Your full name" autoComplete="name" />
+            </Field>
+            <Field id="sd-phone" label="Phone / WhatsApp" required full>
+              <input
+                id="sd-phone"
+                name="phone"
+                type="tel"
+                required
+                inputMode="numeric"
+                pattern="[6-9][0-9]{9}"
+                maxLength={10}
+                title="10-digit Indian mobile number"
+                placeholder="10-digit mobile number"
+                autoComplete="tel-national"
+              />
+            </Field>
+            <Field id="sd-email" label="Email" required full>
+              <input id="sd-email" name="email" type="email" required placeholder="you@example.com" autoComplete="email" />
+            </Field>
+            <Field id="sd-company" label="Business Name" optional full>
+              <input id="sd-company" name="company" placeholder="Your business name" autoComplete="organization" />
+            </Field>
             {options && (
-              <div className="relative md:col-span-2">
-                <select
-                  name="service"
-                  required
-                  defaultValue=""
-                  aria-label="Consultation required for"
-                  className={`${field} cursor-pointer appearance-none pr-10`}
-                >
+              <Field id="sd-service" label="Consultation required for" required full>
+                <select id="sd-service" name="service" required defaultValue="">
                   <option value="" disabled>
-                    Consultation required for
+                    Choose a service
                   </option>
                   {options.map((o) => (
                     <option key={o}>{o}</option>
                   ))}
                 </select>
-                <FaChevronDown
-                  aria-hidden
-                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-600"
-                />
-              </div>
+              </Field>
             )}
-            {error && (
-              <p
-                className="rounded-md bg-red-50 p-2 text-sm text-red-700 md:col-span-2"
-                role="alert"
-              >
-                {error}
-              </p>
-            )}
-            <div className="flex justify-center md:col-span-2">
-              <button
-                type="submit"
-                disabled={state === "sending"}
-                className="btn btn-primary w-full max-w-[260px]"
-              >
-                {state === "sending" ? "Sending..." : "Send Request"}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
+          </div>
+          <p className="md-msg" role="alert">
+            {error}
+          </p>
+          <button className="btn btn-p block" type="submit" disabled={state === "sending"} aria-busy={state === "sending"}>
+            {state === "sending" ? "Sending…" : "Send Request"} <Icon name="arrow" size={17} />
+          </button>
+        </form>
+      )}
     </div>
   );
 }

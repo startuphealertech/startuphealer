@@ -3,6 +3,7 @@
 
 const PHONE = '+91 9610332259';
 const EMAIL = 'sales@startuphealer.com';
+const OFFICE_ADDRESS = '2nd Floor, Startup Healer, Tonk Road, Laxmi Colony, Madhuvan Colony, Barkat Nagar, Tonk Phatak, Jaipur, Rajasthan 302015';
 
 const intents = [
   {
@@ -94,7 +95,7 @@ const intents = [
   {
     id: 'contact',
     keywords: ['contact', 'call', 'phone', 'number', 'email', 'address', 'office', 'location', 'whatsapp', 'expert', 'talk', 'human', 'callback'],
-    reply: `You can reach us at 📞 ${PHONE} or ✉️ ${EMAIL}. Office: P NO 8, near VPM Classes, B yojna, Radha Kunj, Mansarovar, Jaipur, Rajasthan 302020. Leave your details here and an expert will call you back within 2 hours.`,
+    reply: `You can reach us at 📞 ${PHONE} or ✉️ ${EMAIL}. Office: ${OFFICE_ADDRESS}. Leave your details here and an expert will call you back within 2 hours.`,
     quickReplies: ['Share my details'],
     askLead: true,
   },

@@ -45,7 +45,7 @@ export default function ChatsPage() {
                     <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
                       {c.messages.map((m, i) => (
                         <div key={i} className={`flex ${m.from === "user" ? "justify-end" : ""}`}>
-                          <p className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${m.from === "user" ? "bg-cyan-600 text-white" : "bg-white shadow-sm"}`}>{m.text}</p>
+                          <p className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${m.from === "user" ? "bg-brand-600 text-white" : "bg-white shadow-sm"}`}>{m.text}</p>
                         </div>
                       ))}
                       {c.page && <p className="text-xs text-slate-400">Started on: {c.page}</p>}

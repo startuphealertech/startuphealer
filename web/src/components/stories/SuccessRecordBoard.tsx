@@ -86,13 +86,13 @@ export default function SuccessRecordBoard({ stories }: { stories: Story[] }) {
                       {s.industry}
                     </div>
                   )}
-                  <div className="col-span-4 flex items-center border-r border-r-gray-300 py-2 text-left lg:col-span-3">
-                    <h3 style={sans} className="text-left text-xs font-semibold leading-tight text-black lg:text-base lg:font-bold">{s.company}</h3>
+                  <div className="col-span-4 flex min-w-0 items-center border-r border-r-gray-300 py-2 pr-1 text-left lg:col-span-3">
+                    <h3 style={sans} className="min-w-0 break-words text-left text-xs font-semibold leading-tight text-black lg:text-base lg:font-bold">{s.company}</h3>
                   </div>
-                  <div className="col-span-3 flex items-center justify-center border-r border-r-gray-300 py-2">
-                    <div className="text-center text-[13px] font-semibold text-black lg:text-[15px] lg:font-bold">{s.category}</div>
+                  <div className="col-span-4 flex min-w-0 items-center justify-center border-r border-r-gray-300 px-1 py-2 sm:col-span-3">
+                    <div className="min-w-0 break-words text-center text-xs font-semibold text-black min-[360px]:text-[13px] lg:text-[15px] lg:font-bold">{s.category}</div>
                   </div>
-                  <div className="col-span-5 flex flex-wrap items-start gap-1 py-2 pl-2">
+                  <div className="col-span-4 flex min-w-0 flex-wrap items-start gap-1 py-2 pl-2 sm:col-span-5">
                     {s.services.map((d) => (
                       <span key={d} className="rounded-md border border-gray-300 px-2.5 py-0.5 text-[8px] font-medium text-black lg:text-[10px] lg:font-semibold">
                         {d}
@@ -101,14 +101,14 @@ export default function SuccessRecordBoard({ stories }: { stories: Story[] }) {
                   </div>
                 </div>
                 <div className="grid grid-cols-12 items-center justify-between border-t border-t-gray-300 bg-[#F8F8F8] px-2 py-3 lg:grid-cols-11">
-                  <div className="col-span-2 text-center text-xs font-bold uppercase text-black sm:col-span-3 lg:col-span-2 lg:text-sm">status</div>
-                  <div className="col-span-10 grid grid-cols-5 gap-2 text-center sm:col-span-9 lg:col-span-9">
+                  <div className="col-span-2 text-center text-[10px] font-bold uppercase text-black sm:col-span-3 sm:text-xs lg:col-span-2 lg:text-sm">status</div>
+                  <div className="col-span-10 grid grid-cols-5 gap-1 text-center sm:col-span-9 sm:gap-2 lg:col-span-9">
                     {recordStages.map((stage) => (
                       <div key={stage} className="flex flex-col items-center">
-                        <span className="flex h-[13px] w-[13px] items-center justify-center rounded-full bg-gradient-to-r from-[#0BBF6A] to-[#0CABC8] text-[7px] text-white lg:h-[18px] lg:w-[18px] lg:text-[9px]" aria-hidden>
+                        <span className="flex h-[13px] w-[13px] items-center justify-center rounded-full bg-brand-gradient text-[7px] text-white lg:h-[18px] lg:w-[18px] lg:text-[9px]" aria-hidden>
                           <FaCheck />
                         </span>
-                        <span className="mt-1 text-[8px] font-semibold text-black sm:text-[10px] md:text-[12px] lg:text-[13px]">{stage}</span>
+                        <span className="mt-1 text-[7px] font-semibold leading-tight text-black min-[360px]:text-[8px] sm:text-[10px] md:text-[12px] lg:text-[13px]">{stage}</span>
                       </div>
                     ))}
                   </div>

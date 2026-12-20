@@ -17,8 +17,12 @@ export async function api<T = unknown>(path: string, { body, headers, ...init }:
     res = await fetch(`/api/v1${path}`, {
       credentials: "include",
       ...init,
-      headers: { ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...headers },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      // A File/Blob is sent as-is (its own Content-Type), e.g. a partner logo upload; anything else as JSON.
+      headers: {
+        ...(body instanceof Blob ? { "Content-Type": body.type } : body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...headers,
+      },
+      body: body instanceof Blob ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiClientError(0, "Network error — please check your connection and try again.");

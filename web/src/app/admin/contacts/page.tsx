@@ -59,7 +59,7 @@ export default function ContactsPage() {
         {!loading && (
           <ul className="divide-y">
             {data?.items.map((c) => (
-              <li key={c._id} className={`p-4 sm:p-5 ${c.status === "new" ? "bg-cyan-50/40" : ""}`}>
+              <li key={c._id} className={`p-4 sm:p-5 ${c.status === "new" ? "bg-brand-50/40" : ""}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-semibold">

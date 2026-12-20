@@ -6,7 +6,19 @@
 // Terms that differ between incubators (stipend, region, contribution, dates) are flagged as
 // "confirm with the incubator" instead of being stated as fact.
 
-export type SchemeTopic = { title: string; intro?: string; items: string[] };
+export type SchemeTopic = {
+  title: string;
+  intro?: string;
+  items?: string[];
+  /** Closing remark under the list (shown in the existing `.sd-note` style). */
+  note?: string;
+  /** Sub-headed paragraphs, e.g. the business structures on Company Registration. */
+  entries?: { title: string; text: string }[];
+  /** Question / answer pairs (service-page FAQs). */
+  faqs?: { q: string; a: string }[];
+  /** Show this topic's accordion title in bold (700), e.g. "How StartupHealer helps". */
+  boldTitle?: boolean;
+};
 
 export type Scheme = {
   slug: string;

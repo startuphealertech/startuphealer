@@ -389,27 +389,13 @@ export default function HomeContentPage() {
           <Field label="Button (opens partner enquiry form)" value={partners.cta} onChange={(v) => set(["partners", "cta"], v)} required />
         </div>
         <Field label="Text" value={partners.description} onChange={(v) => set(["partners", "description"], v)} />
-        {partners.items.map((p, i) => (
-          <ItemBox
-            key={i}
-            title={p.name || `Partner ${i + 1}`}
-            onUp={i > 0 ? () => set(["partners", "items"], move(partners.items, i, -1)) : undefined}
-            onDown={i < partners.items.length - 1 ? () => set(["partners", "items"], move(partners.items, i, 1)) : undefined}
-            onRemove={() => confirm(`Remove ${p.name || "this partner"}?`) && set(["partners", "items"], partners.items.filter((_, j) => j !== i))}
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Partner name" value={p.name} onChange={(v) => set(["partners", "items", i, "name"], v)} required />
-              <Field label="Website (optional, opens in a new tab)" value={p.url} onChange={(v) => set(["partners", "items", i, "url"], v)} />
-            </div>
-            <Field label="Short description (optional)" value={p.desc} onChange={(v) => set(["partners", "items", i, "desc"], v)} />
-            <ImageField label="Logo (optional)" value={p.logo} onChange={(v) => set(["partners", "items", i, "logo"], v)} />
-          </ItemBox>
-        ))}
-        {partners.items.length < 12 && (
-          <button type="button" className="btn btn-sm btn-outline" onClick={() => set(["partners", "items"], [...partners.items, { name: "", logo: "", desc: "", url: "" }])}>
-            <FaPlus /> Add partner
-          </button>
-        )}
+        <p className="text-sm text-slate-600">
+          The partners themselves (names, logos, descriptions, order) are managed in{" "}
+          <Link href="/admin/partners" className="font-semibold text-brand-600 hover:underline">
+            Partners
+          </Link>
+          .
+        </p>
       </Section>
 
       {/* Sticky save bar */}

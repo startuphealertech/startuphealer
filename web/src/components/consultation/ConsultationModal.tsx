@@ -1,30 +1,73 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FaCheckCircle, FaPhoneAlt, FaTimes, FaWhatsapp } from "react-icons/fa";
+import { usePathname } from "next/navigation";
 import Modal from "@/components/ui/Modal";
+import Field, { errId } from "@/components/site/Field";
+import Icon from "@/components/site/Icon";
 import { api, utmMeta, ApiClientError } from "@/lib/api";
 import { JOURNEY_STAGES, SERVICE_CATEGORY_TITLES } from "@/data/home";
-import { site, whatsappLink } from "@/data/site";
-import { SPECIFIC_SERVICES, categoryOfService } from "@/data/servicesPage";
+import { serviceSections, SPECIFIC_SERVICES, categoryOfService } from "@/data/servicesPage";
 
 const OPEN_EVENT = "open-consultation";
 
 type OpenOptions = {
-  /** Pre-selects "Which service do you need?" (one of the 4 category titles). */
+  /** Pre-selects a service category (one of the 4 category titles). */
   category?: string;
-  /** A specific service, e.g. "MSME Certificate" ("Get Started" buttons). Also pre-selects its category. */
+  /** A specific service, e.g. "MSME Certificate" ("Get Started" buttons). Also sets its category. */
   service?: string;
 };
 
 /** Open the one site-wide "Book a Free Consultation" popup (header, hero, team, Services page, service pages). */
 export const openConsultation = (opts: OpenOptions = {}) => window.dispatchEvent(new CustomEvent<OpenOptions>(OPEN_EVENT, { detail: opts }));
 
-type Field = "name" | "phone" | "email" | "stage" | "consent";
-type Errors = Partial<Record<Field, string>>;
+type FieldName = "name" | "phone" | "email" | "stage" | "consent";
+type Errors = Partial<Record<FieldName, string>>;
 
+const CATEGORY_PREFIX = "cat:";
 const REQUIRED_MSG = "Please fill in all required fields.";
-const SUCCESS_MSG = "Thank you! Our startup expert will contact you shortly.";
+
+/*
+ * Automatic popup: this same form opens by itself 60 s after the visitor arrives and again 60 s after each close
+ * (whether it was opened automatically or by a "Book a Free Consultation" button). One timer for the whole site:
+ * this component is mounted once in SiteShell and stays mounted across client-side navigation, and the next due
+ * time is kept in sessionStorage, so navigating or reloading never restarts or doubles the cycle.
+ * It never interrupts: while another popup, the chatbot or a header menu is open, while the visitor is typing in
+ * any form field, or while the tab is hidden, it waits and checks again a few seconds later.
+ * After a successful booking it stops for the rest of the visit.
+ */
+const AUTO_INTERVAL_MS = 60_000;
+const AUTO_RETRY_MS = 5_000;
+const AUTO_DUE_KEY = "sh_consult_auto_due";
+const AUTO_BOOKED_KEY = "sh_consult_booked";
+const AUTO_HIDDEN_ON = ["/login", "/register", "/profile"]; // pages where a popup would get in the way
+
+const session = {
+  get: (k: string) => {
+    try {
+      return sessionStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k: string, v: string) => {
+    try {
+      sessionStorage.setItem(k, v);
+    } catch {
+      /* storage blocked: the cycle still runs for this page view */
+    }
+  },
+};
+
+function pageIsBusy() {
+  if (document.hidden || document.body.dataset.modalOpen) return true;
+  const otherDialog = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).some(
+    (d) => d.getAttribute("aria-hidden") !== "true" && d.getClientRects().length > 0 && getComputedStyle(d).visibility !== "hidden",
+  );
+  if (otherDialog) return true; // e.g. the checklist popup
+  if (document.querySelector('header [aria-expanded="true"], section[aria-label="StartupHealer chat assistant"]')) return true;
+  return !!document.activeElement?.matches("input, textarea, select, [contenteditable='true']"); // filling in a form
+}
 
 /** Accepts "98765 43210", "+91 9876543210", "09876543210" → "9876543210" */
 const normalisePhone = (v: string) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
@@ -34,41 +77,90 @@ function validate(v: { name: string; phone: string; email: string; stage: string
   if (v.name.trim().length < 2) errors.name = "Please enter your full name.";
   if (!v.phone) errors.phone = "Please enter your phone / WhatsApp number.";
   if (!v.email.trim()) errors.email = "Please enter your email address.";
-  if (!v.stage) errors.stage = "Please choose where you are in your journey.";
-  if (!v.consent) errors.consent = "Please agree to be contacted.";
+  if (!v.stage) errors.stage = "Please choose your stage.";
+  if (!v.consent) errors.consent = "Please tick this box so we can contact you.";
   if (Object.keys(errors).length) return { errors, summary: REQUIRED_MSG };
 
-  if (!/^[6-9]\d{9}$/.test(v.phone)) errors.phone = "Please enter a valid 10-digit Indian mobile number.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) errors.email = "Please enter a valid email address.";
+  if (!/^[6-9]\d{9}$/.test(v.phone)) errors.phone = "Enter a valid 10-digit number.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) errors.email = "Enter a valid email address.";
   return { errors, summary: Object.values(errors)[0] ?? "" };
 }
 
+const SIDE_POINTS = ["We listen to your business and goals", "We suggest the right services", "You get a clear roadmap"];
+
+// "Book a Free Consultation" popup of the approved design. Saved via POST /consultations
+// (validation must match consultationSchema in api/src/validators.js).
 export default function ConsultationModal() {
   const [open, setOpen] = useState(false);
-  const [interest, setInterest] = useState("");
   const [service, setService] = useState("");
+  const [presetCategory, setPresetCategory] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
+  const [formKey, setFormKey] = useState(0);
   const sending = useRef(false);
 
   useEffect(() => {
     const onOpen = (e: Event) => {
       const detail = (e as CustomEvent<OpenOptions>).detail ?? {};
-      const svc = detail.service && SPECIFIC_SERVICES.includes(detail.service) ? detail.service : "";
-      const cat = (svc && categoryOfService(svc)) || detail.category || "";
-      setService(svc);
-      setInterest(SERVICE_CATEGORY_TITLES.includes(cat) ? cat : "");
+      setService(detail.service && SPECIFIC_SERVICES.includes(detail.service) ? detail.service : "");
+      setPresetCategory(detail.category && SERVICE_CATEGORY_TITLES.includes(detail.category) ? detail.category : "");
       setStatus("idle");
       setErrors({});
       setFormError("");
+      setFormKey((k) => k + 1); // fresh, empty form each time
       setOpen(true);
     };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, []);
 
-  const close = useCallback(() => setOpen(false), []);
+  const pathname = usePathname();
+  const autoHiddenHere = AUTO_HIDDEN_ON.some((p) => pathname.startsWith(p));
+
+  // Automatic popup timer (see AUTO_INTERVAL_MS above). Runs only while the form is closed; cleared on open,
+  // navigation and unmount, so there is never more than one timer.
+  useEffect(() => {
+    if (open || autoHiddenHere) return;
+    let timer = 0;
+    const tick = () => {
+      if (session.get(AUTO_BOOKED_KEY)) return;
+      let due = Number(session.get(AUTO_DUE_KEY));
+      if (!due) {
+        due = Date.now() + AUTO_INTERVAL_MS;
+        session.set(AUTO_DUE_KEY, String(due));
+      }
+      const wait = due - Date.now();
+      if (wait > 0) timer = window.setTimeout(tick, wait);
+      else if (pageIsBusy()) timer = window.setTimeout(tick, AUTO_RETRY_MS);
+      else openConsultation();
+    };
+    tick();
+    return () => window.clearTimeout(timer);
+  }, [open, autoHiddenHere]);
+
+  const close = useCallback(() => {
+    session.set(AUTO_DUE_KEY, String(Date.now() + AUTO_INTERVAL_MS)); // next automatic popup 60 s from now
+    setOpen(false);
+  }, []);
+
+  // One dropdown for both a category ("cat:<title>") and a specific service.
+  const serviceChoice = service || (presetCategory ? `${CATEGORY_PREFIX}${presetCategory}` : "");
+  const chooseService = (v: string) => {
+    const isCategory = v.startsWith(CATEGORY_PREFIX);
+    setPresetCategory(isCategory ? v.slice(CATEGORY_PREFIX.length) : "");
+    setService(isCategory ? "" : v);
+  };
+
+  // Clear a field's error as soon as it is corrected.
+  const onChange = (e: React.FormEvent<HTMLFormElement>) => {
+    const name = (e.target as HTMLInputElement).name as FieldName;
+    if (!errors[name]) return;
+    const next = { ...errors };
+    delete next[name];
+    setErrors(next);
+    if (!Object.keys(next).length) setFormError("");
+  };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -80,7 +172,8 @@ export default function ConsultationModal() {
       phone: normalisePhone(String(fd.get("phone") || "")),
       email: String(fd.get("email") || "").trim(),
       stage: String(fd.get("stage") || ""),
-      interest: String(fd.get("interest") || ""),
+      // The design asks for one specific service; its category is sent as `interest` (as before).
+      interest: (service && categoryOfService(service)) || presetCategory,
       service,
       message: String(fd.get("message") || "").trim(),
       consent: fd.get("consent") === "on",
@@ -106,11 +199,12 @@ export default function ConsultationModal() {
         },
       });
       setStatus("done");
+      session.set(AUTO_BOOKED_KEY, "1"); // booked: no more automatic popups this visit
     } catch (err) {
       if (err instanceof ApiClientError) {
         const fieldErrs: Errors = {};
         err.errors?.forEach((x) => {
-          if (["name", "phone", "email", "stage", "consent"].includes(x.field)) fieldErrs[x.field as Field] = x.message;
+          if (["name", "phone", "email", "stage", "consent"].includes(x.field)) fieldErrs[x.field as FieldName] = x.message;
         });
         setErrors(fieldErrs);
         setFormError(err.message);
@@ -123,175 +217,116 @@ export default function ConsultationModal() {
     }
   }
 
-  const fieldProps = (name: Field) => ({
-    name,
-    id: `cf-${name}`,
-    "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? `cf-${name}-err` : undefined,
-  });
-  const err = (name: Field) =>
-    errors[name] ? (
-      <p id={`cf-${name}-err`} className="mt-1 text-xs font-medium text-red-600">
-        {errors[name]}
-      </p>
-    ) : null;
-  const inputCls = (name: Field) => `input ${errors[name] ? "!border-red-400" : ""}`;
+  const aria = (name: FieldName) => ({ "aria-invalid": errors[name] ? true : undefined, "aria-describedby": errId(`cf-${name}`) });
 
   return (
-    <Modal open={open} onClose={close} labelledBy="cf-title">
-      {status === "done" ? (
-        <div className="px-6 py-12 text-center sm:px-10" role="status">
-          <FaCheckCircle className="mx-auto text-emerald-500" size={56} aria-hidden />
-          <h2 id="cf-title" className="mt-4 text-2xl font-bold text-slate-900">
-            Request received
-          </h2>
-          <p className="mt-2 text-slate-600">{SUCCESS_MSG}</p>
-          <button type="button" onClick={close} className="btn btn-primary mt-6">
-            Close
-          </button>
-        </div>
-      ) : (
-        <div className="p-6 sm:p-8">
-          <h2 id="cf-title" className="pr-10 text-2xl font-bold text-slate-900">
-            Book a Free Consultation
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">Tell us a little about your business and our startup expert will get back to you.</p>
-
-          <form onSubmit={onSubmit} noValidate className="mt-5 space-y-4">
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-            <div>
-              <label htmlFor="cf-name" className="label">
-                Full Name <span className="text-red-600">*</span>
-              </label>
-              <input {...fieldProps("name")} required maxLength={120} autoComplete="name" className={inputCls("name")} placeholder="Your full name" />
-              {err("name")}
+    <Modal open={open} onClose={close} labelledBy="cm-title">
+      <div className="md-side" aria-hidden="true">
+        <span className="md-kick">
+          <Icon name="spark" size={14} /> Free consultation
+        </span>
+        <p className="md-side-h">Talk to a startup expert.</p>
+        <ul>
+          {SIDE_POINTS.map((p) => (
+            <li key={p}>
+              <Icon name="checkCircle" />
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="hand">Your Idea. Our Support.</p>
+      </div>
+      <div className="md-main">
+        {status === "done" ? (
+          <div className="md-done" role="status" style={{ display: "block" }}>
+            <div className="ok">
+              <Icon name="check" size={34} />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="cf-phone" className="label">
-                  Phone / WhatsApp Number <span className="text-red-600">*</span>
-                </label>
+            <h3 id="cm-title">Thank you! Our startup expert will contact you shortly.</h3>
+            <button className="btn btn-s" type="button" onClick={close}>
+              Close
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="md-head">
+              <h2 id="cm-title">Book a Free Consultation</h2>
+              <p>Tell us a little about your business and our startup expert will get back to you.</p>
+            </div>
+            <form key={formKey} className={`md-form${formError ? " has-err" : ""}`} noValidate onSubmit={onSubmit} onChange={onChange}>
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden />
+              <Field id="cf-name" label="Full Name" required error={errors.name}>
+                <input id="cf-name" name="name" required maxLength={120} autoComplete="name" placeholder="Type your name" {...aria("name")} />
+              </Field>
+              <Field id="cf-phone" label="Phone / WhatsApp Number" required error={errors.phone}>
                 <input
-                  {...fieldProps("phone")}
+                  id="cf-phone"
+                  name="phone"
+                  required
                   type="tel"
                   inputMode="numeric"
-                  required
                   maxLength={14}
-                  autoComplete="tel-national"
-                  className={inputCls("phone")}
+                  autoComplete="tel"
                   placeholder="10-digit mobile number"
+                  {...aria("phone")}
                 />
-                {err("phone")}
-              </div>
-              <div>
-                <label htmlFor="cf-email" className="label">
-                  Email <span className="text-red-600">*</span>
-                </label>
-                <input {...fieldProps("email")} type="email" required maxLength={160} autoComplete="email" className={inputCls("email")} placeholder="you@company.com" />
-                {err("email")}
-              </div>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="cf-stage" className="label">
-                  Where are you in your journey? <span className="text-red-600">*</span>
-                </label>
-                <select {...fieldProps("stage")} required defaultValue="" className={inputCls("stage")}>
-                  <option value="" disabled>
-                    Select your stage
-                  </option>
+              </Field>
+              <Field id="cf-email" label="Email" required full error={errors.email}>
+                <input id="cf-email" name="email" required type="email" maxLength={160} autoComplete="email" placeholder="Email address" {...aria("email")} />
+              </Field>
+              <Field id="cf-stage" label="Where are you in your journey?" required error={errors.stage}>
+                <select id="cf-stage" name="stage" required defaultValue="" {...aria("stage")}>
+                  <option value="">Choose one</option>
                   {JOURNEY_STAGES.map((s) => (
                     <option key={s}>{s}</option>
                   ))}
                 </select>
-                {err("stage")}
-              </div>
-              <div>
-                <label htmlFor="cf-interest" className="label">
-                  Which service do you need? <span className="font-normal text-slate-400">(optional)</span>
-                </label>
-                <select
-                  id="cf-interest"
-                  name="interest"
-                  value={interest}
-                  onChange={(e) => {
-                    setInterest(e.target.value);
-                    // A pre-selected specific service only stays while its own category is chosen.
-                    if (service && categoryOfService(service) !== e.target.value) setService("");
-                  }}
-                  className="input"
-                >
+              </Field>
+              <Field id="cf-service" label="Which service do you need?" optional>
+                {/* The 4 categories from the content PDF; each category's specific services are listed under it,
+                    so "Get Started" buttons on service pages can pre-select one. */}
+                <select id="cf-service" name="service" value={serviceChoice} onChange={(e) => chooseService(e.target.value)}>
+                  <option value="">Choose one</option>
+                  {serviceSections.map((sec) => [
+                    <option key={sec.id} value={`${CATEGORY_PREFIX}${sec.title}`}>
+                      {sec.title}
+                    </option>,
+                    ...sec.services.map((o) => (
+                      <option key={o.slug} value={o.name}>
+                        {"\u2003"}
+                        {o.name}
+                      </option>
+                    )),
+                  ])}
                   <option value="">Not sure yet</option>
-                  {SERVICE_CATEGORY_TITLES.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
                 </select>
-                {service && (
-                  <p className="mt-2 inline-flex max-w-full items-center gap-2 rounded-full bg-emerald-50 py-1 pl-3 pr-1 text-xs font-semibold text-emerald-800">
-                    <span className="truncate">Selected: {service}</span>
-                    <button
-                      type="button"
-                      onClick={() => setService("")}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full hover:bg-emerald-100"
-                      aria-label={`Remove selected service ${service}`}
-                    >
-                      <FaTimes size={10} aria-hidden />
-                    </button>
-                  </p>
-                )}
-              </div>
-            </div>
-            <div>
-              <label htmlFor="cf-message" className="label">
-                Message <span className="font-normal text-slate-400">(optional)</span>
-              </label>
-              <textarea id="cf-message" name="message" rows={3} maxLength={2000} className="input" placeholder="Tell us briefly what you need help with" />
-            </div>
-            <div>
-              <label className="flex items-start gap-2 text-sm text-slate-600">
-                <input
-                  type="checkbox"
-                  {...fieldProps("consent")}
-                  required
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600"
-                />
-                <span>
-                  I agree to be contacted by StartupHealer. <span className="text-red-600">*</span>
+              </Field>
+              <Field id="cf-message" label="Message" optional full>
+                <textarea id="cf-message" name="message" rows={3} maxLength={2000} placeholder="Short note about the business" />
+              </Field>
+              <div className={`fld full${errors.consent ? " bad" : ""}`}>
+                <label className="agree">
+                  <input type="checkbox" name="consent" required {...aria("consent")} />
+                  <span>
+                    I agree to be contacted by StartupHealer. <i>*</i>
+                  </span>
+                </label>
+                <span className="f-err" id={errId("cf-consent")}>
+                  {errors.consent}
                 </span>
-              </label>
-              {err("consent")}
-            </div>
-
-            {formError && (
-              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
+              </div>
+              <p className="md-msg full" role="alert">
                 {formError}
               </p>
-            )}
-            <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} className="btn btn-primary w-full">
-              {status === "sending" ? (
-                <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/60 border-t-transparent" aria-hidden /> Sending…
-                </>
-              ) : (
-                "Book My Free Consultation"
-              )}
-            </button>
-          </form>
-
-          {/* Optional second choice (content document, "Talk to a Startup Expert"): chat on WhatsApp or call. */}
-          <div className="mt-5 flex flex-col items-center gap-2 border-t border-slate-100 pt-4 text-sm text-slate-600 sm:flex-row sm:justify-center sm:gap-4">
-            <span>Prefer to talk now?</span>
-            <span className="flex gap-4">
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:underline">
-                <FaWhatsapp aria-hidden /> WhatsApp us
-              </a>
-              <a href={site.phoneHref} className="inline-flex items-center gap-1.5 font-semibold text-navy-900 hover:underline">
-                <FaPhoneAlt aria-hidden /> Call {site.phone}
-              </a>
-            </span>
-          </div>
-        </div>
-      )}
+              <div className="full">
+                <button className="btn btn-p block" type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>
+                  {status === "sending" ? "Sending…" : "Book My Free Consultation"} <Icon name="arrow" />
+                </button>
+              </div>
+            </form>
+          </>
+        )}
+      </div>
     </Modal>
   );
 }

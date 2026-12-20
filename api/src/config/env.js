@@ -5,6 +5,8 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'staging', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
+  // Database inside the cluster. Always applied, so an Atlas URI without a /<db> path never falls back to "test".
+  MONGODB_DB_NAME: z.string().min(1).default('startuphealer'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   // Comma separated list of allowed browser origins, e.g. "https://startuphealer.com,https://www.startuphealer.com"

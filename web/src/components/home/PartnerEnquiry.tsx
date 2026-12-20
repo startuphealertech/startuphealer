@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FaCheckCircle, FaHandshake } from "react-icons/fa";
 import Modal from "@/components/ui/Modal";
+import Field, { errId } from "@/components/site/Field";
+import Icon from "@/components/site/Icon";
 import { api, utmMeta, ApiClientError } from "@/lib/api";
 
-type Field = "name" | "company" | "phone" | "email";
-type Errors = Partial<Record<Field, string>>;
+type FieldName = "name" | "company" | "phone" | "email";
+type Errors = Partial<Record<FieldName, string>>;
 
 const normalisePhone = (v: string) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
 
@@ -68,7 +69,7 @@ export default function PartnerEnquiry({ label }: { label: string }) {
       if (err instanceof ApiClientError) {
         const fe: Errors = {};
         err.errors?.forEach((x) => {
-          if (["name", "company", "phone", "email"].includes(x.field)) fe[x.field as Field] = x.message;
+          if (["name", "company", "phone", "email"].includes(x.field)) fe[x.field as FieldName] = x.message;
         });
         setErrors(fe);
         setFormError(err.message);
@@ -81,84 +82,62 @@ export default function PartnerEnquiry({ label }: { label: string }) {
     }
   }
 
-  const input = (name: Field, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <div>
-      <label htmlFor={`pe-${name}`} className="label">
-        {label} <span className="text-red-600">*</span>
-      </label>
+  const input = (name: FieldName, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <Field id={`pe-${name}`} label={label} required error={errors[name]}>
       <input
         id={`pe-${name}`}
         name={name}
         required
         aria-invalid={errors[name] ? true : undefined}
-        aria-describedby={errors[name] ? `pe-${name}-err` : undefined}
-        className={`input ${errors[name] ? "!border-red-400" : ""}`}
+        aria-describedby={errId(`pe-${name}`)}
         {...props}
       />
-      {errors[name] && (
-        <p id={`pe-${name}-err`} className="mt-1 text-xs font-medium text-red-600">
-          {errors[name]}
-        </p>
-      )}
-    </div>
+    </Field>
   );
 
   return (
     <>
-      <button type="button" onClick={openForm} aria-haspopup="dialog" className="btn btn-primary">
-        <FaHandshake aria-hidden /> {label}
+      <button type="button" onClick={openForm} aria-haspopup="dialog" className="btn btn-s">
+        {label} <Icon name="arrow" size={17} />
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} labelledBy="pe-title">
+      <Modal open={open} onClose={() => setOpen(false)} labelledBy="pe-title" size="sm">
         {status === "done" ? (
-          <div className="px-6 py-12 text-center sm:px-10" role="status">
-            <FaCheckCircle className="mx-auto text-emerald-500" size={56} aria-hidden />
-            <h2 id="pe-title" className="mt-4 text-2xl font-bold text-slate-900">
-              Thank you for your interest!
-            </h2>
-            <p className="mt-2 text-slate-600">We have received your partnership enquiry and our team will get in touch with you shortly.</p>
-            <button type="button" onClick={() => setOpen(false)} className="btn btn-primary mt-6">
+          <div className="md-done" role="status" style={{ display: "block" }}>
+            <div className="ok">
+              <Icon name="check" size={34} />
+            </div>
+            <h3 id="pe-title">Thank you for your interest!</h3>
+            <p className="note">We have received your partnership enquiry and our team will get in touch with you shortly.</p>
+            <button type="button" onClick={() => setOpen(false)} className="btn btn-s">
               Close
             </button>
           </div>
         ) : (
-          <div className="p-6 sm:p-8">
-            <h2 id="pe-title" className="pr-10 text-2xl font-bold text-slate-900">
-              Partner Enquiry
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">Share a few details about your organisation and we&apos;ll get back to you about partnering with StartupHealer.</p>
-            <form onSubmit={onSubmit} noValidate className="mt-5 space-y-4">
-              <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-              <div className="grid gap-4 sm:grid-cols-2">
-                {input("name", "Name", { maxLength: 120, autoComplete: "name", placeholder: "Your name" })}
-                {input("company", "Company", { maxLength: 160, autoComplete: "organization", placeholder: "Company / organisation" })}
+          <>
+            <div className="md-head">
+              <h2 id="pe-title">Partner Enquiry</h2>
+              <p>Share a few details about your organisation and we&apos;ll get back to you about partnering with StartupHealer.</p>
+            </div>
+            <form onSubmit={onSubmit} noValidate className={`md-form${formError ? " has-err" : ""}`}>
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden />
+              {input("name", "Name", { maxLength: 120, autoComplete: "name", placeholder: "Your name" })}
+              {input("company", "Company", { maxLength: 160, autoComplete: "organization", placeholder: "Company / organisation" })}
+              {input("phone", "Phone", { type: "tel", inputMode: "numeric", maxLength: 14, autoComplete: "tel-national", placeholder: "10-digit mobile number" })}
+              {input("email", "Email", { type: "email", maxLength: 160, autoComplete: "email", placeholder: "you@company.com" })}
+              <Field id="pe-message" label="Message" optional full>
+                <textarea id="pe-message" name="message" rows={4} maxLength={2000} placeholder="How would you like to partner with us?" />
+              </Field>
+              <p className="md-msg full" role="alert">
+                {formError}
+              </p>
+              <div className="full">
+                <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} className="btn btn-p block">
+                  {status === "sending" ? "Sending…" : "Send Partner Enquiry"} <Icon name="arrow" />
+                </button>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {input("phone", "Phone", { type: "tel", inputMode: "numeric", maxLength: 14, autoComplete: "tel-national", placeholder: "10-digit mobile number" })}
-                {input("email", "Email", { type: "email", maxLength: 160, autoComplete: "email", placeholder: "you@company.com" })}
-              </div>
-              <div>
-                <label htmlFor="pe-message" className="label">
-                  Message <span className="font-normal text-slate-400">(optional)</span>
-                </label>
-                <textarea id="pe-message" name="message" rows={4} maxLength={2000} className="input" placeholder="How would you like to partner with us?" />
-              </div>
-              {formError && (
-                <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
-                  {formError}
-                </p>
-              )}
-              <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} className="btn btn-primary w-full">
-                {status === "sending" ? (
-                  <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/60 border-t-transparent" aria-hidden /> Sending…
-                  </>
-                ) : (
-                  "Send Partner Enquiry"
-                )}
-              </button>
             </form>
-          </div>
+          </>
         )}
       </Modal>
     </>

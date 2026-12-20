@@ -85,7 +85,7 @@ export default function ProfileView() {
   ];
 
   return (
-    <section className="bg-gradient-to-br from-cyan-50/60 via-white/40 to-emerald-50/60 py-10 sm:py-16">
+    <section className="bg-gradient-to-br from-brand-50/70 via-white/40 to-brand-50/70 py-10 sm:py-16">
       <div className="container-x max-w-4xl">
         <div className="card overflow-hidden">
           <div className="h-24 bg-brand-gradient sm:h-32" />
@@ -135,7 +135,7 @@ export default function ProfileView() {
                       <label
                         key={r.value}
                         className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm transition ${
-                          form.profile.role === r.value ? "border-emerald-400 bg-emerald-50" : "border-slate-200 hover:border-cyan-200"
+                          form.profile.role === r.value ? "border-emerald-400 bg-emerald-50" : "border-slate-200 hover:border-emerald-200"
                         }`}
                       >
                         <input type="radio" name="role" value={r.value} checked={form.profile.role === r.value} onChange={() => setP("role", r.value)} className="accent-emerald-600" />

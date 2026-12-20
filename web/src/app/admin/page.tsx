@@ -39,11 +39,11 @@ export default function AdminDashboard() {
   if (!s) return <p className="text-slate-500">Loading dashboard...</p>;
 
   const cards = [
-    { label: "Total leads", value: s.leads, Icon: FaBullseye, href: "/admin/leads", tint: "from-cyan-500 to-cyan-600" },
+    { label: "Total leads", value: s.leads, Icon: FaBullseye, href: "/admin/leads", tint: "from-brand-500 to-brand-600" },
     { label: "Leads (7 days)", value: s.leads7, Icon: FaChartLine, href: "/admin/leads", tint: "from-emerald-500 to-emerald-600" },
     { label: "New messages", value: s.contactsNew, Icon: FaEnvelope, href: "/admin/contacts", tint: "from-amber-500 to-orange-500" },
     { label: "Registered users", value: s.users, Icon: FaUsers, href: "/admin/users", tint: "from-violet-500 to-indigo-500" },
-    { label: "Chat sessions", value: s.chats, Icon: FaComments, href: "/admin/chats", tint: "from-green-500 to-teal-500" },
+    { label: "Chat sessions", value: s.chats, Icon: FaComments, href: "/admin/chats", tint: "from-leaf-600 to-brand-500" },
   ];
 
   const days = s.days;
@@ -70,7 +70,7 @@ export default function AdminDashboard() {
           <div className="mt-4 flex h-40 items-end gap-[3px]" role="img" aria-label="Daily leads bar chart">
             {days.map((x) => (
               <div key={x.d} className="group relative flex-1">
-                <div className="w-full rounded-t bg-gradient-to-t from-cyan-500 to-emerald-400" style={{ height: `${(x.c / max) * 150 + (x.c ? 4 : 1)}px` }} />
+                <div className="w-full rounded-t bg-gradient-to-t from-brand-600 to-leaf-500" style={{ height: `${(x.c / max) * 150 + (x.c ? 4 : 1)}px` }} />
                 <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-white group-hover:block">
                   {x.d.slice(5)}: {x.c}
                 </span>
@@ -89,7 +89,7 @@ export default function AdminDashboard() {
                   <span className="font-semibold">{x.count}</span>
                 </div>
                 <div className="mt-1 h-2 rounded-full bg-slate-100">
-                  <div className="h-2 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500" style={{ width: `${(x.count / totalSrc) * 100}%` }} />
+                  <div className="h-2 rounded-full bg-brand-gradient" style={{ width: `${(x.count / totalSrc) * 100}%` }} />
                 </div>
               </li>
             ))}

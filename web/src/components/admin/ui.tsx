@@ -34,7 +34,7 @@ export function SearchBox({ onChange, placeholder = "Search..." }: { onChange: (
 }
 
 const badgeColors: Record<string, string> = {
-  new: "bg-cyan-100 text-cyan-800",
+  new: "bg-brand-100 text-brand-700",
   contacted: "bg-amber-100 text-amber-800",
   qualified: "bg-violet-100 text-violet-800",
   converted: "bg-emerald-100 text-emerald-800",
