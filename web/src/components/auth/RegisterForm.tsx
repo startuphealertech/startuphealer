@@ -80,7 +80,7 @@ export default function RegisterForm() {
   return (
     <>
       <div className="md-head lg-head">
-        <Image src="/images/logo.jpeg" alt="" width={64} height={34} />
+        <Image src="/images/logo-transparent.png" alt="" width={284} height={160} />
         <h1>Create your account</h1>
         <p>Join StartupHealer and get expert help for registrations, compliance and funding.</p>
       </div>

@@ -60,6 +60,7 @@ export default function RevealObserver() {
       root.querySelectorAll<HTMLElement>(".rv").forEach((el) => {
         if (handled.has(el)) return;
         handled.add(el);
+        if (el.closest(".hero, .stats")) return; // above the fold: revealed by a CSS animation at first paint (site.css)
         io.observe(el);
       });
     scan();

@@ -22,7 +22,7 @@
   --grad-t:linear-gradient(100deg,#059669,#0E9F9A 60%,#0E7490);
   --sh:0 1px 2px rgba(11,31,51,.04),0 10px 30px -18px rgba(11,31,51,.22);
   --sh-lg:0 30px 70px -34px rgba(11,31,51,.42);
-  --hd:76px;--max:1200px;--sp:112px;--r:22px;--rb:999px;
+  --hd:76px;--max:1200px;--sp:96px;--r:22px;--rb:999px;
   --fh:var(--font-manrope),Manrope,system-ui,sans-serif;--fb:var(--font-inter),Inter,system-ui,sans-serif;
   font:400 16px/1.65 var(--fb);color:var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   padding-top:var(--hd);overflow-x:clip;min-height:100dvh;
@@ -39,6 +39,10 @@
    so server HTML and hydration always match). `translate` is used, not `transform`, so hover lifts stay independent. */
 .rv{opacity:0;translate:0 22px}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;translate:none}}
+/* Hero + stats are on screen at load: the same fade/slide-in runs as a CSS animation from first paint, so the main
+   content above the fold never waits for JavaScript (LCP). RevealObserver skips these. */
+.hero .rv,.stats .rv{opacity:1;translate:none;animation:rv-in .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms) both}
+@media (prefers-reduced-motion:reduce){.hero .rv,.stats .rv{animation:none}}
 
 /* buttons */
 .btn{min-height:0;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:var(--rb);border:1.5px solid transparent;font:700 15px/1 var(--fb);text-decoration:none;white-space:nowrap;transition:transform .25s,box-shadow .25s,background .25s,color .25s,border-color .25s}
@@ -62,7 +66,7 @@
 .pill{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;font:600 13px/1.2 var(--fb);letter-spacing:.02em}
 .pill b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff}
 .sec{padding:var(--sp) 0;position:relative}
-.sh{display:grid;grid-template-columns:1.25fr 1fr;gap:28px 64px;align-items:end;margin-bottom:56px}
+.sh{display:grid;grid-template-columns:1.25fr 1fr;gap:28px 64px;align-items:end;margin-bottom:48px}
 .sh h2{margin-top:16px;font-size:clamp(32px,3.7vw,48px);letter-spacing:-.03em}
 .sh-t{font-size:17.5px;line-height:1.7;max-width:460px;justify-self:end}
 .sh.c{grid-template-columns:1fr;text-align:center;justify-items:center;max-width:780px;margin-left:auto;margin-right:auto}
@@ -75,7 +79,7 @@
 .ticks .ic{color:var(--acc);margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips li{padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);font:600 12.5px/1.2 var(--fb)}
-.center{text-align:center;margin-top:48px}
+.center{text-align:center;margin-top:40px}
 
 /* ---------------- header (live-site structure) ---------------- */
 .hd{position:fixed;inset:0 0 auto;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:box-shadow .3s,border-color .3s}
@@ -83,7 +87,7 @@
 .hd-in{height:var(--hd);display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(1280px,100% - 40px);margin:0 auto}
 .hd-l{display:flex;align-items:center;min-width:0}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
-.logo img{height:44px;width:auto;border-radius:6px}
+.logo img{height:44px;width:auto;display:block}  /* transparent logo (public/images/logo-transparent.png) sits straight on the header */
 .word{font:800 21px var(--fh);letter-spacing:-.02em;white-space:nowrap;background:var(--grad-t);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nv{display:flex;align-items:center;gap:28px}
 .nv-link{position:relative;display:inline-flex;align-items:center;padding:8px 0;font:500 15px var(--fb);color:var(--ink);text-decoration:none;transition:color .2s}
@@ -120,8 +124,8 @@
 .burger{display:none;width:44px;height:44px;margin:0 4px 0 -8px;border:0;background:none;border-radius:12px;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink)}
 .burger span{display:block;width:24px;height:2px;border-radius:2px;background:currentColor}
 .dr-scrim{position:fixed;inset:0;background:rgba(11,31,51,.5);opacity:0;visibility:hidden;transition:.3s;z-index:70}
-.drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);background:#fff;z-index:71;transform:translateX(-102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:var(--sh-lg);color:var(--ink)}
-.dr-scrim.open{opacity:1;visibility:visible}.drawer.open{transform:none}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);background:#fff;z-index:71;transform:translateX(-102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;color:var(--ink)}
+.dr-scrim.open{opacity:1;visibility:visible}.drawer.open{transform:none;box-shadow:var(--sh-lg)}  /* shadow only while open: closed, it leaked in as a grey strip down the left edge of every page */
 .dr-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
 .dr-top .logo img{height:38px}.dr-top .word{font-size:18px}
 .dr-x{border:0;background:#fff;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
@@ -137,8 +141,9 @@
 /* ---------------- footer (design-preview(2) 5-column navy footer) ---------------- */
 .ft{padding:80px 0 30px;background:var(--navy2);color:#A9BACA;position:relative;overflow:hidden}
 .ft::before{content:"";position:absolute;width:620px;height:620px;right:-200px;top:-320px;border-radius:50%;background:radial-gradient(closest-side,rgba(14,159,154,.28),transparent);pointer-events:none}
-.ft-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr 1.3fr;gap:40px;position:relative}
-.ft .logo img{background:#fff;padding:3px}
+/* link columns are as wide as their text and the free space is shared equally between all five, edge to edge */
+.ft-grid{display:grid;grid-template-columns:minmax(0,290px) auto auto auto minmax(0,250px);justify-content:space-between;gap:40px;position:relative}
+.ft .logo img{box-sizing:content-box;background:#fff;padding:5px 9px;border-radius:12px}  /* navy footer: the logo keeps a soft white chip for contrast */
 .ft .word{background:none;color:#fff;-webkit-text-fill-color:#fff}
 .ft-brand p{margin:18px 0 24px;max-width:320px;font-size:15px}
 .ft h2{font:700 13px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-bottom:18px}
@@ -333,7 +338,7 @@
 .cat-nav a:hover{background:var(--bg)}
 .cat-nav a.on{background:var(--navy);color:#fff}
 .cat-nav a.on .ic{color:var(--mint)}
-.cat-sec{padding:96px 0;scroll-margin-top:calc(var(--hd) + 70px)}
+.cat-sec{padding:var(--sp) 0;scroll-margin-top:calc(var(--hd) + 70px)}
 .cat-sec+.cat-sec{border-top:1px solid var(--line)}
 .cs-head{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;margin-bottom:48px}
 .cs-head.only{grid-template-columns:1fr;max-width:820px}
@@ -386,20 +391,31 @@
 .pr-n{display:block;margin-top:22px;font:700 12px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
 .pr h3{font-size:22px;margin-top:6px}.pr p{margin-top:8px}
 
-.faq-in{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:start}
-.faq-l{position:sticky;top:calc(var(--hd) + 32px)}
+/* one centred column: heading, questions, then the "Still have a question?" card (a side column left a large gap under the shorter side) */
+.faq-in{display:grid;grid-template-columns:minmax(0,900px);justify-content:center;gap:36px}
+.faq-l{text-align:center}
+.faq-l .lead{max-width:620px;margin-inline:auto}
+.faq-r .fq-cats{justify-content:center}
+.faq-r .rs-all{display:flex;width:fit-content;margin-inline:auto}
 .faq h2{font-size:clamp(32px,3.6vw,46px);letter-spacing:-.03em;margin-top:16px}
 .faq .lead{margin-top:14px}
-.faq-card{margin-top:30px;padding:26px;border-radius:var(--r);background:var(--navy);color:#B8C8D6}
+.faq-card{padding:26px;border-radius:var(--r);background:var(--navy);color:#B8C8D6}
 .faq-card b{display:block;margin-top:14px;font:700 19px var(--fh);color:#fff}
 .faq-card p{margin:6px 0 20px}
+@media (min-width:681px){
+  .faq-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:20px;align-items:center}
+  .faq-card .faq-ci,.faq-card .btn{grid-row:1/3}
+  .faq-card .btn{grid-column:3}
+  .faq-card b{margin-top:0;align-self:end}
+  .faq-card p{grid-column:2;margin:4px 0 0;align-self:start}
+}
 .faq-ci{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#05231B;background:linear-gradient(120deg,var(--mint),#2DD4BF)}
 .acc{display:grid;gap:12px}
 .acc-i{background:#fff;border:1px solid var(--line);border-radius:18px;transition:border-color .3s,box-shadow .3s}
 .acc-i.open{border-color:#A7DCC8;box-shadow:var(--sh)}
 .acc h3{font-size:inherit}
 .acc-b{display:flex;align-items:center;gap:16px;width:100%;padding:20px 22px;border:0;background:none;text-align:left;font:600 17px/1.4 var(--fb);color:var(--ink)}
-.acc-n{flex:none;font:800 13px var(--fh);color:var(--acc);letter-spacing:.06em}
+.acc-n{flex:none;min-width:22px;font:800 13px var(--fh);color:var(--acc);letter-spacing:.06em}
 .acc-q{flex:1}
 .acc-x{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--bg);transition:background .3s,transform .3s}
 .acc-x::before,.acc-x::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:var(--acc);transition:transform .3s}
@@ -494,16 +510,14 @@
 @media (max-width:1120px){
   .nv{display:none}.burger{display:flex}
   .hd-login span{display:none}.hd-login{width:44px;padding:0;justify-content:center}
-  .ft-grid{grid-template-columns:1fr 1fr 1fr}.ft-brand{grid-column:1/-1}
   .ch-grid{grid-template-columns:repeat(2,1fr)}
   .svc-grid,.dp-grid{grid-template-columns:1fr}
   .jr-grid,.pr-grid{grid-template-columns:repeat(2,1fr);row-gap:44px}
 }
 @media (max-width:980px){
-  &{--sp:88px}
+  &{--sp:76px}
   .sh{grid-template-columns:1fr;gap:16px}.sh-t{justify-self:start}
-  .why-in,.faq-in,.story-in,.ct-grid,.cs-head{grid-template-columns:1fr;gap:36px}
-  .faq-l{position:static}
+  .why-in,.story-in,.ct-grid,.cs-head{grid-template-columns:1fr;gap:36px}
   .tm-grid{grid-template-columns:1fr 1fr}
   .fund{grid-template-columns:1fr}.fund-img{min-height:280px;order:-1}.fund-img::after{background:linear-gradient(0deg,var(--navy),transparent 50%)}
   .fc-panel{grid-template-columns:1fr;padding:44px}
@@ -514,7 +528,7 @@
   .cat-nav ul{justify-content:flex-start}
 }
 @media (max-width:680px){
-  &{--sp:72px;--hd:68px}
+  &{--sp:60px;--hd:68px}
   .wrap{width:calc(100% - 36px)}
   .hd-in{width:calc(100% - 24px);gap:8px}
   .hd-cta{display:none}
@@ -533,14 +547,14 @@
   .btns .btn{flex:1 1 auto}
   .acc-b{padding:18px 16px;gap:12px;font-size:16px}.acc-p p{padding:0 16px 18px}
   .hs-foot{flex-direction:column;align-items:flex-start}
-  .cat-sec{padding:72px 0}
+  .cat-sec{padding:var(--sp) 0}
   .fab{width:52px;height:52px;right:16px;bottom:16px}
   .st{padding:6px 10px}
 }
 @media (max-width:400px){.word{font-size:16px}.logo img{height:34px}}
 
-/* live-site background artwork: leaf, centred, under a soft white→mint veil */
-.hero,.faq,.why{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(236,253,245,.82)),url(/images/leaf.webp) center/cover no-repeat}
+/* soft white→mint section surface */
+.hero,.faq,.why{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(236,253,245,.82))}
 
 /* ---------------- hero: text left · photo with floating cards right (design-preview(2) composition) ---------------- */
 .hero{padding:64px 0 150px}
@@ -548,10 +562,41 @@
 .hero-in{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center}
 .pill{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh)}
 .hero-vis{position:relative;isolation:isolate;padding:28px 26px 40px 34px}
-.hero-photo{position:relative;border-radius:32px;overflow:hidden;aspect-ratio:1/1.02;box-shadow:var(--sh-lg)}
-.hero-photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 55%,rgba(7,22,36,.35))}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:58% center}
-.hero-vis::before{content:"";position:absolute;inset:0 0 14px 66px;border-radius:38px;background:var(--grad);transform:rotate(3deg);z-index:-1;opacity:.95}
+/* Frameless photo: a transparent cut-out of the team, standing directly on the hero background (no card, frame or fill). */
+.hero-photo{position:relative;margin:0;aspect-ratio:1/.92}
+/* 3:2 photo shown whole (contain), anchored to the bottom; the space above is where the roadmap card floats. The desk and the
+   image's side edges fade out softly so the cut-out has no hard rectangular edge, and a light shadow grounds it. */
+.hero-photo img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 24px rgba(11,31,51,.14));
+  -webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,#000 84%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+/* ---------- hero backdrop: soft brand glow, slow rotating gradient ring, floating orbs (behind the cut-out photo) ---------- */
+.hv-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hv-bg>span{position:absolute;display:block;border-radius:50%}
+.hv-glow{left:50%;top:56%;width:96%;aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(closest-side,rgba(16,185,129,.5),rgba(14,159,154,.32) 42%,rgba(14,116,144,.12) 68%,transparent),
+    radial-gradient(circle at 78% 22%,rgba(110,231,183,.35),transparent 40%);
+  filter:blur(8px);animation:hv-breathe 9s ease-in-out infinite}
+.hv-ring{left:50%;top:56%;width:84%;aspect-ratio:1;translate:-50% -50%;
+  background:conic-gradient(from 0deg,rgba(5,150,105,0),rgba(5,150,105,.55),rgba(14,159,154,.7),rgba(14,116,144,.5),rgba(5,150,105,0) 70%);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  opacity:.75;animation:hv-spin 28s linear infinite}
+.hv-orb{background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9),rgba(110,231,183,.55) 38%,rgba(14,159,154,.35) 72%,rgba(14,116,144,.2));
+  box-shadow:0 18px 40px -16px rgba(14,116,144,.45);animation:hv-float 8s ease-in-out infinite}
+.hv-orb.o1{width:64px;height:64px;right:4%;top:16%;animation-duration:9s}
+.hv-orb.o2{width:34px;height:34px;left:4%;bottom:26%;animation-delay:-3s;animation-duration:7s}
+.hv-orb.o3{width:18px;height:18px;right:20%;bottom:6%;animation-delay:-5s}
+.hv-dot{width:8px;height:8px;background:var(--teal);opacity:.55;animation:hv-float 6s ease-in-out infinite}
+.hv-dot.d1{left:30%;top:12%}
+.hv-dot.d2{right:10%;top:48%;width:6px;height:6px;background:var(--em);animation-delay:-2s}
+.hv-dot.d3{left:12%;top:44%;width:5px;height:5px;animation-delay:-4s}
+.hv-plus{right:30%;top:6%;width:14px;height:14px;border-radius:0!important;opacity:.5;animation:hv-spin 18s linear infinite;
+  background:linear-gradient(var(--em),var(--em)) center/2px 100% no-repeat,linear-gradient(var(--em),var(--em)) center/100% 2px no-repeat}
+.hero-photo{animation:hv-float 7s ease-in-out infinite}   /* gentle up-and-down drift of the photo */
+@media (max-width:680px){
+  .hv-orb.o1{width:44px;height:44px;top:8%}
+  .hv-plus,.hv-dot.d1{display:none}
+}
+@media (prefers-reduced-motion:reduce){.hv-bg>span,.hero-photo{animation:none}}
 .fc{position:absolute;z-index:2;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);border-radius:20px;box-shadow:0 30px 60px -28px rgba(11,31,51,.5);padding:18px 20px}
 .fc-k{font:600 12px var(--fb);color:var(--muted)}
 .fc-h{font:800 16px var(--fh);color:var(--ink);margin-top:2px}
@@ -560,9 +605,11 @@
 .fc-ring svg{width:52px;height:52px;transform:rotate(-90deg)}
 .fc-ring circle{fill:none;stroke:var(--soft);stroke-width:4}
 .fc-ring circle.on{stroke:var(--teal);stroke-linecap:round}
-.fc-check{right:-12px;bottom:4px;width:268px}
-.fc-check ul{margin-top:8px}
-.fc-check li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font:600 13.5px var(--fb);color:var(--ink)}
+/* hangs below and right of the photo so the person on the right stays visible; on wide screens it moves a little further
+   out (up to 32px right / 34px down on wide screens), limited by the screen edge and the stats card below */
+.fc-check{right:calc(-12px - clamp(0px,(100vw - 1252px)/2,32px));bottom:calc(-24px - clamp(0px,(100vw - 1252px)/4,34px));width:228px;padding:14px 16px}
+.fc-check ul{margin-top:6px}
+.fc-check li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font:600 12.5px var(--fb);color:var(--ink)}
 .fc-check li:first-child{border-top:0}
 .tg{position:relative;width:34px;height:20px;border-radius:20px;background:#D9E4EA;flex:none}
 .tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
@@ -578,9 +625,10 @@
 .st>span{color:var(--ink)}
 
 /* ---------------- journey: icon tiles joined by a dashed line (design-preview(2) "journey, mapped") ---------------- */
-.journey{padding-top:120px}
-.jr-grid::before{content:"";position:absolute;left:32px;right:calc(25% - 24px);top:32px;border-top:2px dashed #B9DCCF;z-index:0}
-.jr{padding-right:6px}
+.journey{padding-top:calc(var(--sp) + 16px)}  /* clears the stats card that overlaps the hero */
+/* the line runs from the centre of the first column to the centre of the last: (100% - 3 gaps) / 4 columns / 2 */
+.jr-grid::before{content:"";position:absolute;inset-inline:calc((100% - 72px) / 8);top:32px;border-top:2px dashed #B9DCCF;z-index:0}
+.jr{align-items:center;text-align:center}  /* centred in equal columns, so the row has balanced left/right margins */
 
 /* ---------------- home services: four equal cards (4 → 2 → 1 columns) ---------------- */
 .hsvc{background:var(--bg)}
@@ -604,7 +652,14 @@
 @media (min-width:981px){.wy h3{min-height:calc(2em * 1.12)}}
 
 /* ---------------- partners ---------------- */
-.partners{background:var(--bg)}
+/* the section itself has no fill: it sits directly on the site-wide leaf background */
+.partners{--acc:#065F46}  /* one step deeper green: keeps small links readable over the leaf */
+/* every partner box and its logo panel: the same pure white, a light border and one soft shadow */
+.partners .pt,.partners .pt-logo{background:#fff}
+.partners .pt{box-shadow:0 18px 36px -24px rgb(11 31 51/.28)}
+.partners .pt:hover{box-shadow:0 26px 44px -22px rgb(11 31 51/.34)}
+.partners .pt-logo{height:124px;padding:14px 18px}
+.partners .pt-logo img{max-width:100%}
 
 /* ---------------- page banner: rounded dark panel inside the page (design-preview(2) hero card) ---------------- */
 .pb{padding:20px 20px 0}
@@ -616,7 +671,7 @@
 .pb h1{max-width:760px}
 
 /* ---------------- services page ---------------- */
-.choose{padding-bottom:88px}
+.choose{padding-bottom:calc(var(--sp) - 16px)}
 .cat-sec:nth-of-type(even){background:var(--bg)}
 .cat-sec+.cat-sec{border-top:0}
 .cs-img{box-shadow:var(--sh-lg);position:relative}
@@ -626,15 +681,16 @@
 .ct-map{margin:36px 0 0;aspect-ratio:21/9}
 .ct-map iframe{display:block;width:100%;height:100%;border:0}
 @media (max-width:980px){.ct-map{aspect-ratio:4/3}}
-@media (max-width:680px){.ct-map{aspect-ratio:4/5;margin-top:28px}}
+@media (max-width:680px){.ct-map{aspect-ratio:4/3;margin-top:28px}}
 .svc-grid.n2 .svc{border-top:4px solid transparent;border-image:var(--grad) 1;border-image-slice:1 0 0 0}
 .svc-grid.n2 .svc{border-radius:0 0 var(--r) var(--r)}
 .svc-grid.n2{gap:28px}
 
 /* process: circles on a gradient line */
 .process{background:#fff}
-.pr-grid::before{content:"";position:absolute;left:32px;right:calc(25% - 32px);top:31px;height:2px;background:linear-gradient(90deg,var(--em),var(--teal),var(--ocean));opacity:.45}
-.pr{padding:0 6px}
+/* like the journey line: from the centre of the first column to the centre of the last */
+.pr-grid::before{content:"";position:absolute;inset-inline:calc((100% - 72px) / 8);top:31px;height:2px;background:linear-gradient(90deg,var(--em),var(--teal),var(--ocean));opacity:.45}
+.pr{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px}  /* centred in equal columns, under the centred heading */
 
 /* final CTA: gradient panel with white checklist card (design-preview(3) CTA) */
 .fcta{padding-top:24px}
@@ -643,21 +699,32 @@
   .hs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .jr-grid::before,.pr-grid::before{display:none}
 }
+@media (min-width:981px) and (max-width:1180px){
+  .fc-check{width:222px;right:-24px;bottom:-44px;padding:12px 14px}
+  .fc-plan{top:12px;width:212px}
+  .fc-check li{padding:5px 0;font-size:12px}
+}
+@media (min-width:981px) and (max-width:1080px){
+  .fc-check{bottom:-80px}  /* room below here (the text column is taller), so drop it under the third person's shoulder */
+}
 @media (max-width:980px){
   .hero-in{grid-template-columns:1fr}
   .hero{padding:44px 0 130px}
-  .hero-vis{max-width:560px}
+  .hero-vis{max-width:560px;width:100%;margin-inline:auto}  /* centred, so the roadmap card is not cut off by the screen edge */
+  .fc-check{right:-60px;bottom:-28px}
+  .st:nth-child(3){border-left:0}  /* two columns: the third number starts a row, so no divider on the card's left edge */
   .pb-img{left:0;width:100%}
   .pb-frame::before{background:linear-gradient(90deg,rgba(11,31,51,.95),rgba(11,31,51,.78))}
 }
 @media (max-width:680px){
   .hero{padding:30px 0 120px}
   .hero-vis{padding:18px 8px 26px 14px}
-  .fc-plan{left:-6px;top:auto;bottom:-10px;width:200px}
+  .fc-plan{left:-6px;top:0;width:172px;padding:14px 16px}  /* top-left, over the photo's empty backdrop, so it never covers the people */
+  .fc-plan .fc-ring{margin-top:8px;gap:10px}
+  .fc-plan .fc-ring svg{width:42px;height:42px}
   .fc-check{display:none}
   .stats{margin-top:-80px}
   .st-grid{padding:22px 8px}
-  .st:nth-child(3){border-left:0}
   .hs-grid{grid-template-columns:1fr}
   .hs h3,.hs p{min-height:0}
   .pb{padding:12px 12px 0}
@@ -665,20 +732,37 @@
   .pill{font-size:11.5px;padding-right:12px}
 }
 
+/* ---------------- balanced last rows ----------------
+   When the number of cards does not fill the last row, centre or widen the last card so no side is left empty. */
+@media (min-width:681px) and (max-width:980px){
+  .tm:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - 26px) / 2)}
+}
+/* footer: tighter five columns on small laptops; on tablets the brand is centred above one row of four, then a 2 × 2 */
+@media (min-width:981px) and (max-width:1120px){.ft-grid{grid-template-columns:minmax(0,235px) auto auto auto minmax(0,220px);gap:24px}}
+@media (min-width:681px) and (max-width:980px){
+  .ft-grid{grid-template-columns:auto auto auto minmax(0,230px);column-gap:24px}
+  .ft-brand{grid-column:1/-1;text-align:center}
+  .ft-brand .logo,.ft-brand .ft-soc{justify-content:center}
+  .ft-brand p{margin-inline:auto}
+}
+@media (min-width:681px) and (max-width:860px){.ft-grid{grid-template-columns:repeat(2,minmax(0,250px));justify-content:space-evenly}}
+.ft-bar>:only-child{margin-inline:auto}
+
 /* ==========================================================================
    Existing-website background imagery (matched to http://localhost:3000/)
    Source: web/src/app/globals.css (.site-bg), (site)/layout.tsx, (site)/page.tsx,
-   (site)/services/page.tsx and components/ui/Sections.tsx. Asset: assets/images/leaf.png
-   (byte-identical to web/public/images/leaf.png). Layout, content and theme unchanged.
+   (site)/services/page.tsx and components/ui/Sections.tsx. Layout, content and theme unchanged.
    ========================================================================== */
-/* 1. Site-wide fixed leaf background + white → cyan-50 → emerald-50 veil (live: .site-bg + ::after) */
+/* 1. Site-wide fixed background, as on the reference site (startuphealer.vercel.app = origin/main `.site-bg`): the leaf image
+   (leaf.webp = leaf.png, 1024×768, 9.5 KB) covering the viewport, centred, under the white → cyan-50 → emerald-50 veil.
+   One fixed layer behind every page, so it stays continuous while scrolling and never affects layout. */
 &::before{content:"";position:fixed;inset:0;z-index:-10;pointer-events:none;
   background:linear-gradient(to bottom,rgb(255 255 255/.5),rgb(236 254 255/.4),rgb(236 253 245/.5)),url(/images/leaf.webp) center/cover no-repeat #fff}
 
 /* 2. Section surfaces: translucent, as on the live site, so the leaf shows through softly */
 .hero{background:linear-gradient(to bottom,rgb(255 255 255/.95),rgb(255 255 255/.9),rgb(236 253 245/.8))}   /* live hero: from-white/95 via-white/90 to-emerald-50/80 */
-.stats,.journey,.team,.fcta{background:transparent}                                      /* live: no section fill */
-.hsvc,.partners{background:rgb(248 250 252/.9)}                                                         /* live: bg-slate-50/90 */
+.stats,.journey,.team,.partners,.fcta{background:transparent}                                      /* live: no section fill */
+.hsvc{background:rgb(248 250 252/.9)}                                                         /* live: bg-slate-50/90 */
 .why{background:rgb(255 255 255/.9)}                                                                          /* live: bg-white/90 */
 .choose,.process,.cat-sec{background:rgb(255 255 255/.95)}                                        /* live: bg-white/95 */
 .cat-sec:nth-of-type(even),.faq{background:rgb(248 250 252/.95)}                                        /* live: bg-slate-50/95 */
@@ -686,22 +770,16 @@
 .mv,.res.alt{background:rgb(248 250 252/.9)}
 .pr-ic{box-shadow:0 0 0 8px rgb(255 255 255/.95),0 18px 30px -16px rgba(5,150,105,.8)}
 
-/* 3. Navy page banners: emerald glow top-right + leaf bottom-right (live services banner) */
+/* 3. Navy page banners: emerald glow top-right (live services banner) */
 .pb-frame::before{background:linear-gradient(90deg,var(--navy) 36%,rgba(11,31,51,.78) 55%,rgba(11,31,51,.15) 100%),radial-gradient(600px 400px at 0% 0%,rgba(52,211,153,.25),transparent 60%),radial-gradient(ellipse at top right,rgba(16,185,129,.35),transparent 55%)}
-.pb-leaf{position:absolute;right:-96px;bottom:-96px;width:460px;height:auto;opacity:.3;mix-blend-mode:multiply;pointer-events:none;z-index:1}
 @media (max-width:980px){.pb-frame::before{background:linear-gradient(90deg,rgba(11,31,51,.95),rgba(11,31,51,.78)),radial-gradient(ellipse at top right,rgba(16,185,129,.35),transparent 55%)}}
-@media (max-width:640px){.pb-leaf{width:320px;right:-80px;bottom:-80px}}
 
-/* 4. Gradient CTA panels: two leaves in opposite corners at 20% (live CTA band) */
-.fc-panel>.fc-leaf{position:absolute;z-index:0;width:256px;height:auto;opacity:.35;mix-blend-mode:multiply;pointer-events:none} /* leaf.png has an opaque white ground: multiply drops the white, keeps the leaf */
-.fc-panel>.fc-leaf.l1{left:-64px;bottom:-64px}
-.fc-panel>.fc-leaf.l2{right:-64px;top:-64px;transform:rotate(180deg)}
 
 /* =====================================================================
    Integration with the existing website (not part of the static design files)
    ===================================================================== */
 /* auth pages: the login popup box, in-page */
-.auth{padding:72px 0 96px}
+.auth{padding:56px 0 80px}
 .auth-box{width:min(460px,100%);margin:0 auto;padding:38px 36px 30px;background:#fff;border:1px solid var(--line);border-radius:calc(var(--r) + 2px);box-shadow:var(--sh-lg)}
 .auth-box.wide{width:min(620px,100%)}
 .auth-box .lg-head h1{font-size:28px;letter-spacing:-.02em}
@@ -717,6 +795,19 @@
 .fab{bottom:96px;right:20px}
 /* admin-managed team photos and partner logos */
 .tm-av>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* team member without a photo yet: a shorter initials panel instead of a tall 4:3 block that is mostly empty gradient */
+.tm-av:not(:has(>img)){aspect-ratio:16/9}
+@media (max-width:680px){
+  .tm-av:not(:has(>img)){aspect-ratio:auto;height:168px}
+  .tm-av span{width:88px;height:88px;font-size:30px}
+  .tm-b{padding:22px 22px 24px}
+  .wy{padding:24px 20px}.wy h3{margin-top:14px}
+  .hs-b{padding:0 20px 22px}
+  .cat-scope .fund.leaf-card .fund-img{min-height:200px}
+  .pb-frame{padding:48px 0 52px}
+  .hero{padding:24px 0 112px}
+  .journey{padding-top:calc(var(--sp) + 8px)}
+}
 .pt-logo img{max-width:78%;max-height:68px;width:auto;height:auto;object-fit:contain}
 .tm h3 a{text-decoration:none}.tm h3 a:hover{color:var(--acc)}
 /* footer social links */
@@ -745,8 +836,7 @@
 .fq-empty b{color:var(--ink)}.fq-empty p{margin-top:6px;font-size:14px}
 /* 404 */
 .nf-in{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:56vh;justify-content:center}
-.nf-in>img{width:140px;height:auto;opacity:.85}
-.nf-code{margin-top:10px;font:800 84px/1 var(--fh)}
+.nf-code{font:800 84px/1 var(--fh)}
 .nf-in h1{font-size:34px;margin-top:6px}
 .nf-in .lead{max-width:460px;margin-top:12px}
 .nf-in .btns{justify-content:center}
@@ -783,6 +873,7 @@
 .sd-block h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.025em;margin:14px 0 24px}
 .sd-ben{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .sd-ben li{display:flex;align-items:center;gap:14px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);font:600 16px/1.4 var(--fb);color:var(--ink);transition:border-color .3s,transform .3s}
+.sd-ben li:last-child:nth-child(odd){grid-column:1/-1}  /* odd count: the last benefit spans the row */
 .sd-ben li:hover{border-color:#A7DCC8;transform:translateY(-3px)}
 .sd-ben-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--grad)}
 .sd-acc summary{list-style:none;cursor:pointer}
@@ -849,6 +940,8 @@
 .rs-note>div{flex:1}.rs-note .btn{flex:none}
 .rs-ask{background:var(--soft);border-style:dashed;box-shadow:none}
 .rs-all{margin-top:22px}
+/* exactly two cards: keep their three-column size and centre the pair, instead of leaving the third column empty */
+@media (min-width:981px){.rs-grid:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,calc((100% - 48px) / 3));justify-content:center}}
 @media (max-width:980px){.rs-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:680px){.rs-grid{grid-template-columns:1fr}.rs-note{flex-direction:column;align-items:flex-start}.sub-nav .wrap{overflow-x:auto}.sub-nav a{flex:none;padding:8px 13px}}
 /* ---------------- service category detail page (/services/<category>, "View Details") ---------------- */
@@ -890,48 +983,140 @@
   .scd-main,.scd-side{padding:28px 22px}
   .scd-main .svc-cta .btn{flex:1 1 auto}
 }
+
+/* =====================================================================
+   MOBILE CENTRING & SMALL-SCREEN FIXES (≤680px phones, ≤400px small phones)
+   Desktop (≥681px) is untouched. Once the grids collapse to one column the cards kept their desktop
+   left alignment (flex-column + align-items:stretch, `.sh-t{justify-self:start}`), so content hugged the
+   left edge. These rules centre headings, icons, labels and short texts; long prose, forms, accordions and
+   checklists stay left-aligned for readability.
+   ===================================================================== */
+@media (max-width:680px){
+  /* section heads (every SectionHead on every page) */
+  .sh{justify-items:center;text-align:center;margin-bottom:40px}
+  .sh-t{justify-self:center;max-width:540px;font-size:16.5px}
+  .sh h2{font-size:clamp(27px,7.6vw,34px)}
+  .lead{font-size:16.5px}
+
+  /* hero */
+  .hero-txt{text-align:center}
+  .hero-desc{margin-inline:auto}
+  .hero .btns{justify-content:center}
+  .hand{transform-origin:center}
+  .hero-vis{margin-inline:auto}
+
+  /* 01 · Business Journey */
+  .jr-grid{row-gap:40px}
+  .jr{align-items:center;text-align:center;padding-right:0;max-width:420px;margin-inline:auto;width:100%}
+  .jr-ic{margin-inline:auto}
+  .jr-n{margin-top:18px}
+  .jr-go{justify-content:center}
+
+  /* Our Process (services page) */
+  .pr-grid{row-gap:40px}
+  .pr{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 4px;max-width:420px;margin-inline:auto;width:100%}
+  .pr-n{margin-top:18px}
+
+  /* home service cards: icon, title, text and chips centred; the link keeps its full-width divider */
+  .hs-grid,.why-r{grid-auto-rows:auto}  /* single column: no equal-height rows, so short cards don't leave empty gaps */
+  .hs-b{align-items:center;text-align:center}
+  .hs .chips{justify-content:center}
+  .hs-go{align-self:stretch;justify-content:center}
+  .hs-foot{align-items:center;text-align:center;padding:24px 20px}
+  .hs-foot .btn{width:100%}
+
+  /* why StartupHealer */
+  .why-l{text-align:center}
+  .why-photo{text-align:left}
+  .wy{text-align:center;padding:28px 22px}
+  .wy-ic{margin-inline:auto}
+
+  /* team cards */
+  .tm-b{text-align:center}
+  .tm .chips{justify-content:center}
+
+  /* category cards (services / about) */
+  .ch-b{align-items:center;text-align:center}
+  .ch-go{justify-content:center}
+
+  /* page banners */
+  .pb-in{text-align:center}
+  .pb .crumb{justify-content:center}
+  .pb-text{margin-inline:auto}
+  .pb .btns{justify-content:center}
+
+  /* service category headers, story, FAQ intro, contact intro: heading blocks centred, prose left */
+  .cs-txt,.story-txt,.faq-card,.ct-info{text-align:center}
+  .ct-info .lead{margin-inline:auto}
+  .story .prose,.ct-list{text-align:left}
+  .faq-ci{margin-inline:auto}
+  .mv-c{padding:30px 22px;text-align:center}.mv-ic{margin-inline:auto}
+
+  /* closing CTA panel: text centred, checklist card stays left */
+  .fc-txt{text-align:center}
+  .fc-txt>p{margin-inline:auto;font-size:16.5px}
+  .fc-txt .btns{justify-content:center}
+
+  /* resources cards */
+  .rs-note{align-items:center;text-align:center}
+
+  /* footer: one centred column; extra bottom room so the WhatsApp + chat buttons never cover the copyright line */
+  .ft{padding:64px 0 150px}
+  .ft-grid{text-align:center;gap:34px}
+  .ft .logo{justify-content:center}
+  .ft-brand p{margin-inline:auto}
+  .ft .ft-soc{justify-content:center}
+  .ft ul{justify-items:center}
+  .ft-ci li{justify-content:center;text-align:left}
+  .ft-bar{justify-content:center;text-align:center;margin-top:40px}
+}
+
+/* tablets (681–768px): centred section heads, and the two-column journey/process cards centred to match */
+@media (min-width:681px) and (max-width:768px){
+  .sh{justify-items:center;text-align:center}
+  .sh-t{justify-self:center}
+  .jr,.pr{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px}
+  .jr-go{justify-content:center}
+}
+
+/* small phones (≤400px, incl. 320px): no horizontal overflow from the header or long button labels */
+@media (max-width:400px){
+  .wrap{width:calc(100% - 28px)}
+  .hd-in{width:calc(100% - 16px);gap:6px}
+  .hd-in .logo{flex:0 1 auto;min-width:0;gap:8px}
+  .word{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15.5px}
+  .hd-r{gap:6px}
+  .hd-login,.hd-login.hd-ic{width:40px;height:40px}
+  .burger{width:40px;height:40px;margin:0 2px 0 -6px}
+  .btn{white-space:normal;height:auto;min-height:50px;padding:12px 20px;line-height:1.25;text-align:center}
+  .hero h1{font-size:clamp(32px,10vw,40px)}
+  .hero-sub{font-size:18px}
+  .sh h2{font-size:clamp(25px,7.8vw,30px)}
+  .jr h3,.pr h3{font-size:20px}
+  .fc-plan{width:156px}
+  .hero-photo{aspect-ratio:1/1.16}  /* more room above the photo so the roadmap card clears the faces */
+  .fc-panel{padding:30px 18px}
+  .pill{font-size:10.5px;letter-spacing:0}
+}
 }
 /* partner skeleton shimmer (keyframes must live outside the nested .site block) */
 @keyframes pt-sk{to{background-position:-200% 0}}
+@keyframes hv-float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes hv-spin{to{rotate:360deg}}
+@keyframes hv-breathe{0%,100%{opacity:.85;scale:1}50%{opacity:1;scale:1.05}}
+@keyframes rv-in{from{opacity:0;translate:0 22px}}
 
-/* ---------- Logo-leaf decorations on /services (components/site/BrandLeaf.tsx) ----------
-   The small `lc-c` leaves sit just outside the 1200px content column (50% - 600px) and are hidden at 1380px and below (too little side margin),
-   so they never overlap text.
-   Category sections: a faint cluster of logo leaves at the section edges, behind the content (a different
-   arrangement per category). Service cards: one small leaf in the top corner, behind the card number. */
-.bleaf{display:block;height:auto;pointer-events:none}
 .cat-sec{position:relative;overflow:clip}
-.leaf-cl{position:absolute;inset:0;z-index:0;pointer-events:none}
-.leaf-cl .bleaf{position:absolute;animation:leaf-float 10s ease-in-out infinite}
-.leaf-cl .lc-a{width:240px;opacity:.15}
-.leaf-cl .lc-b{width:118px;opacity:.13;animation-delay:-3s;animation-duration:12s}
-.leaf-cl .lc-c{width:74px;opacity:.22;animation-delay:-6s;animation-duration:9s}
-/* 01 Start Your Business: large leaf from the top-right corner, a pair at the bottom-left. */
-.leaf-cl.v1 .lc-a{top:-70px;right:-60px;rotate:32deg}
-.leaf-cl.v1 .lc-b{bottom:-34px;left:-26px;rotate:-140deg}
-.leaf-cl.v1 .lc-c{bottom:96px;left:max(8px,calc(50% - 700px));rotate:-24deg}
-/* 02 Protect & Build Credibility: mirrored. */
-.leaf-cl.v2 .lc-a{top:-64px;left:-70px;rotate:-34deg}
-.leaf-cl.v2 .lc-b{bottom:-30px;right:-22px;rotate:140deg}
-.leaf-cl.v2 .lc-c{bottom:104px;right:max(8px,calc(50% - 700px));rotate:22deg}
-/* 03 Raise Funds & Grow (text-only header): a small sprig in the empty space right of the heading. */
-.leaf-cl.v3 .lc-a{top:36px;right:max(24px,calc(50% - 600px));rotate:18deg;width:200px}
-.leaf-cl.v3 .lc-b{top:150px;right:max(196px,calc(50% - 430px));rotate:-28deg}
-.leaf-cl.v3 .lc-c{top:52px;right:max(236px,calc(50% - 390px));rotate:-48deg}
-/* 04 Build Your Digital Presence: leaf rising from the bottom-right, a pair at the top-left. */
-.leaf-cl.v4 .lc-a{bottom:-70px;right:-56px;rotate:148deg}
-.leaf-cl.v4 .lc-b{top:-26px;left:-24px;rotate:-36deg}
-.leaf-cl.v4 .lc-c{top:118px;left:max(8px,calc(50% - 700px));rotate:14deg}
-@keyframes leaf-float{0%,100%{translate:0 0}50%{translate:0 -10px}}
 
-/* Leaf-image service cards (components/services/LeafCard.tsx): every service is written on its own leaf image
-   (public/images/leaves/<slug>.svg) under a soft dark-green overlay, inside a logo-leaf shape: the top-left and
-   bottom-right corners sweep in large curves, the top-right (tip) and bottom-left (stem end) stay narrow; `.leaf-m`
-   mirrors the shape and the image. Rules are scoped to .cat-scope (the /services category area) so they win over
+
+/* Service cards (components/services/LeafCard.tsx): every service is written on its own leaf image, on a card whose
+   top-left and bottom-right corners sweep in large curves while the other two stay narrow; `.leaf-m` mirrors the shape. Rules are scoped to .cat-scope (the /services category area) so they win over
    .svc / .dm / .fund in any stylesheet order. Padding keeps all content inside the curves; on phones the curves
    tighten instead of the text shrinking. */
-/* Leaf palette = the "StartupHealer" heading gradient (--grad-t); see BrandLeaf.tsx. The card images use the same stops. */
-.cat-scope{--leaf-light:var(--em);--leaf-green:var(--teal);--leaf-shade:var(--ocean)}
+/* Card palette = the "StartupHealer" heading gradient (--grad-t), lightened so the dark card text stays readable. */
+.cat-scope{--leaf-light:var(--em);--leaf-shade:var(--ocean);
+  --leaf-tint:rgb(167 243 208/.34);                          /* soft mint layer over every leaf image: raises the leaves one step lighter */
+  --leaf-green:color-mix(in srgb,var(--teal) 66%,#A7F3D0)}   /* card edge: the brand teal with the same mint, so it matches the surface */
 .cat-scope .leaf-card{--lx:110px;--ly:130px;--lt:6px;position:relative;isolation:isolate;color:#E3F4EC;
   border:1.5px solid transparent;border-radius:var(--lx) var(--lt) var(--lx) var(--lt)/var(--ly) var(--lt) var(--ly) var(--lt);
   background:linear-gradient(var(--leaf-green),var(--leaf-green)) padding-box,linear-gradient(var(--leaf-green),var(--leaf-green)) border-box;
@@ -940,14 +1125,12 @@
 .cat-scope .svc-grid.n2 .leaf-card{border:1.5px solid transparent;border-image:none;border-radius:var(--lx) var(--lt) var(--lx) var(--lt)/var(--ly) var(--lt) var(--ly) var(--lt)}
 .cat-scope .svc-grid.n2 .leaf-card.leaf-m{border-radius:var(--lt) var(--lx) var(--lt) var(--lx)/var(--lt) var(--ly) var(--lt) var(--ly)}
 .cat-scope .leaf-card:hover{border-color:transparent;box-shadow:0 34px 60px -28px rgba(5,110,80,.7)}
-/* The leaf image, untinted (it shows the logo leaf green); text on it is dark (see 'Dark text on the light leaves'). Mirrored cards flip it, so it always keeps the unmirrored leaf
-   shape (the flip turns it into the mirrored one). */
+/* Card surface: the service's leaf image (cover, never stretched; the gradient shows while it loads); text on it is dark (see 'Dark text on the light leaves').
+   Mirrored cards flip it, so it always keeps the unmirrored shape (the flip turns it into the mirrored one). */
 .cat-scope .leaf-card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--lx) var(--lt) var(--lx) var(--lt)/var(--ly) var(--lt) var(--ly) var(--lt);pointer-events:none;
-  background:var(--leaf-img) center/cover no-repeat var(--leaf-green)}
+  background:linear-gradient(var(--leaf-tint),var(--leaf-tint)),var(--leaf-img) center/cover no-repeat,linear-gradient(135deg,#63C7AE 0%,#3FAE9F 55%,#3C9FAF 100%)}
+/* (the translucent --leaf-tint layer on top lightens the leaf and softens the bright leaf veins behind the text) */
 .cat-scope .leaf-card.leaf-m::before{scale:-1 1}
-.cat-scope .leaf-stem{position:absolute;left:0;bottom:0;width:34px;height:3px;border-radius:3px;pointer-events:none;
-  background:var(--leaf-green);transform-origin:100% 50%;translate:-100% 0;rotate:-40deg}
-.cat-scope .leaf-m>.leaf-stem{left:auto;right:0;transform-origin:0 50%;translate:100% 0;rotate:40deg;background:var(--leaf-green)}
 .cat-scope .leaf-card.svc,.cat-scope .leaf-card.dm{padding:44px 44px 40px}
 /* Text and controls on the leaf: light text, glassy boxes, white primary button. */
 .cat-scope .leaf-card h3,.cat-scope .leaf-card h3 a,.cat-scope .leaf-card .svc-h{color:#fff}
@@ -969,40 +1152,27 @@
 .cat-scope .fund.leaf-card .fund-img{overflow:hidden;border-radius:0 var(--lt) var(--lx) 0/0 var(--lt) var(--ly) 0}
 .cat-scope .fund.leaf-card .fund-img::after{background:linear-gradient(90deg,rgba(5,44,33,.92),transparent 45%)}
 
-@media (max-width:1380px){.leaf-cl .lc-c{display:none}}
-@media (max-width:980px){
-  /* Narrow screens: content spans the full width, so the large leaves move further into the corners. */
-  .leaf-cl .lc-a{width:170px}
-  .leaf-cl.v1 .lc-a{top:-96px;right:-80px}
-  .leaf-cl.v2 .lc-a{top:-96px;left:-86px}
-  .leaf-cl.v4 .lc-a{bottom:-96px;right:-76px}
-  .leaf-cl.v3 .lc-a{top:-40px;right:-50px;width:150px}.leaf-cl.v3 .lc-b{display:none}
-}
 @media (max-width:680px){
-  .leaf-cl .lc-a{width:140px;opacity:.12}
-  .leaf-cl .lc-b{width:80px}
   .cat-scope .leaf-card{--lx:64px;--ly:80px}
   .cat-scope .leaf-card.svc,.cat-scope .leaf-card.dm{padding:30px 24px 28px}
-  .cat-scope .leaf-stem{width:20px}
 }
 @media (max-width:980px){
   /* Funding: the photo moves above the text, so it follows the leaf's top corners instead. */
   .cat-scope .fund.leaf-card .fund-img{border-radius:var(--lx) var(--lt) 0 0/var(--ly) var(--lt) 0 0}
   .cat-scope .fund.leaf-card .fund-img::after{background:linear-gradient(0deg,rgba(5,44,33,.92),transparent 50%)}
 }
-@media (prefers-reduced-motion:reduce){.leaf-cl .bleaf{animation:none}}
 
 /* ---------- One leaf size for every service on /services ----------
    Every service leaf (.leaf-card: 01.x–03.x, Funding, 04.1 Website, 04.2 Digital Marketing) gets the same width
    (one column of the shared two-column grid, the full width once the grid goes single-column; the lone
-   Funding leaf sits in the left column, aligned with the leaves above), the same padding
-   and the same height (--leaf-h: the tallest leaf, measured by components/services/LeafSizer.tsx), so the leaf image (center/cover)
-   and the leaf-shaped corners render at the same scale everywhere. Content stays top-aligned; buttons sit at the
-   bottom of every leaf (.svc-cta margin-top:auto). */
-.cat-scope{--leaf-gap:24px;--leaf-h:0px}
+   Funding leaf sits in the left column, aligned with the leaves above) and the same padding. Leaves in one row share
+   its height; content stays top-aligned and buttons sit at the bottom of every leaf (.svc-cta margin-top:auto). */
+.cat-scope{--leaf-gap:24px}
 .cat-scope .dp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--leaf-gap)}
 .cat-scope .svc-grid,.cat-scope .svc-grid.n2{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--leaf-gap)}
-.cat-scope .leaf-card{min-height:var(--leaf-h);box-sizing:border-box}
+/* Leaves size to their own content: cards side by side share a row height (grid stretch), but a short leaf is never
+   stretched to the tallest leaf on the page (that left large empty areas, worst on phones where every card is its own row). */
+.cat-scope .leaf-card{box-sizing:border-box}
 .cat-scope .leaf-card.svc,.cat-scope .leaf-card.dm,.cat-scope .fund.no-img .fund-b{padding:34px 36px 30px}
 /* Compact leaves: tighter spacing only (same fonts, content and order), so the shared leaf height is shorter. */
 .cat-scope .leaf-card .svc-desc{margin-top:10px}
@@ -1042,3 +1212,112 @@
 .cat-scope .leaf-card .btn-o:hover{background:#fff;color:var(--ink);border-color:#fff}
 /* The small card numbers sit in the leaf's darker top corner: plain black keeps them readable on the heading-gradient leaves. */
 .cat-scope .leaf-card .svc-n{color:#000}
+
+/* 3D certificate cube — restored from origin/main (6f84a61, where it lived in web/src/app/globals.css), home-page variant.
+   Kept here as top-level rules (outside the .site nesting) next to the other site styles.
+   Values are the original ones; only the About-page-only rules (16s cube-rotate keyframes, split-fade labels) are left out. */
+.cube-scene { perspective: 900px; }
+.cube {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  transform-style: preserve-3d;
+}
+.cube .face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.75rem;
+  /* Solid white surfaces (startuphealer.com white theme) — no gradients, overlays or coloured effects */
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: #0f172a; /* dark navy — 17.9:1 on white */
+  border-radius: 0; /* sharp 90° corners — true geometric cube */
+  border: 1px solid #bae6fd; /* very light sky-blue (sky-200), 1px */
+  background: #ffffff;
+  /* No per-face box-shadow: in CSS 3D it is painted in each face's plane and bleeds past the cube's edges,
+     softening them. Depth comes from the contact shadow under the cube (.cube-scene::after). */
+  box-shadow: none;
+  backface-visibility: hidden;
+}
+/* Soft light-gray contact shadow under the cube (static; outside the rotating element) */
+/* isolation + z-index:-1 keep the shadow BEHIND the cube, so it never tints the bottom corner */
+.cube-scene { position: relative; isolation: isolate; }
+.cube-scene::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: calc(50% + 105px);
+  width: 170px;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(15 23 42 / 0.14), rgb(15 23 42 / 0.05) 60%, transparent);
+  filter: blur(2px);
+  pointer-events: none;
+}
+.cube .front { transform: translateZ(80px); }
+.cube .back { transform: rotateY(180deg) translateZ(80px); }
+.cube .right { transform: rotateY(90deg) translateZ(80px); }
+.cube .left { transform: rotateY(-90deg) translateZ(80px); }
+.cube .top { transform: rotateX(90deg) translateZ(80px); }
+.cube .bottom { transform: rotateX(-90deg) translateZ(80px); }
+
+/* Home-page certificate cube (CertificateCube adds .cube-scene--full):
+   light-green edges with a subtle glow, and a true 360° turn on BOTH axes so all six faces —
+   including "Funding" on the bottom — come into view. The loop starts from an angled pose and
+   ends exactly one full turn later on each axis, so there is no jump and it never looks flat. */
+.cube-scene--full .cube { animation: cube-rotate-full 18s linear infinite; }
+.cube-scene--full .cube .face {
+  border: 1px solid #86efac; /* light green (green-300) */
+  box-shadow: 0 0 8px rgb(74 222 128 / 0.5), inset 0 0 6px rgb(74 222 128 / 0.22); /* subtle green glow */
+  /* Same colour as the page behind the cube: the site's fixed background veil (site.css `.site::before`), whose
+     emerald-50 stop rgb(236 253 245 / .5) over #fff is what shows around the cube (≈ #F6FEFA). Opaque, so the 3D faces stay solid. */
+  background: linear-gradient(rgb(236 253 245 / 0.5), rgb(236 253 245 / 0.5)), #fff;
+}
+/* Exact match while scrolling: the page veil is fixed to the viewport (top → bottom: rgb(255 255 255/.5) → rgb(236 254 255/.4)
+   → rgb(236 253 245/.5), each over #fff = #FFFFFF → #F7FFFF → #F6FEFA). A view timeline on the (non-rotating) scene tracks where
+   the cube sits in the viewport, and the faces take the veil's colour at that height. Same three stops, nothing new.
+   Keyframe offsets: with the default "cover" range the scene centre is at the viewport bottom at ≈14%, the middle at 50%, the top at ≈86%.
+   Browsers without scroll-driven animations keep the static bottom-stop colour above. */
+@supports (animation-timeline: view()) {
+  .cube-scene--full { view-timeline: --cube-pos block; }
+  .cube-scene--full .cube .face {
+    background: #fff;
+    animation: cube-face-veil linear both;
+    animation-timeline: --cube-pos;
+  }
+}
+@keyframes cube-face-veil {
+  0%, 14% { background-color: color-mix(in srgb, rgb(236 253 245) 50%, #fff); }
+  50%      { background-color: color-mix(in srgb, rgb(236 254 255) 40%, #fff); }
+  86%, 100% { background-color: color-mix(in srgb, #fff 50%, #fff); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cube-scene--full .cube .face { animation: none; background: linear-gradient(rgb(236 253 245 / 0.5), rgb(236 253 245 / 0.5)), #fff; }
+}
+/* The faces are links. Hover only tints the heading; size, rotation and colours of the cube stay as they are. */
+.cube a.face { text-decoration: none; cursor: pointer; transition: color 0.2s; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .cube a.face:hover { color: #047857; } }
+.cube a.face:focus-visible { color: #047857; outline: 3px solid #047857; outline-offset: -7px; }
+/* Keyboard only: turn the focused face to the front, so focus is never on a face at the back. Rotation resumes on blur. */
+.cube-scene--full .cube:has(.face:focus-visible) { animation: none; }
+.cube-scene--full .cube:has(.front:focus-visible) { transform: rotateX(-20deg) rotateY(-30deg); }
+.cube-scene--full .cube:has(.back:focus-visible) { transform: rotateX(-20deg) rotateY(-210deg); }
+.cube-scene--full .cube:has(.right:focus-visible) { transform: rotateX(-20deg) rotateY(-120deg); }
+.cube-scene--full .cube:has(.left:focus-visible) { transform: rotateX(-20deg) rotateY(60deg); }
+.cube-scene--full .cube:has(.top:focus-visible) { transform: rotateX(-65deg) rotateY(-12deg); }
+.cube-scene--full .cube:has(.bottom:focus-visible) { transform: rotateX(65deg) rotateY(12deg); }
+@keyframes cube-rotate-full {
+  from { transform: rotateX(-20deg) rotateY(-30deg); }
+  to   { transform: rotateX(340deg) rotateY(330deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cube-scene--full .cube { animation: none; transform: rotateX(-20deg) rotateY(-30deg); }
+}

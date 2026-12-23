@@ -208,7 +208,7 @@ async function StoryDetailContent({ params }: Props) {
       </section>
 
       <section className="bg-mist/70 py-14">
-        <div className="container-x">
+        <div className="wrap">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h2 className="font-display text-2xl font-bold text-slate-900">More success stories</h2>
             <Link href="/success-stories" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-emerald-700">

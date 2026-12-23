@@ -6,6 +6,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://startuphea
   .replace(/\/$/, "")
   .replace(/^http:\/\/(?!localhost|127\.0\.0\.1)/, "https://");
 
+/** 1200×630 social share card (Open Graph / Twitter / schema image), built from the brand colours and logo. */
+export const OG_IMAGE = "/images/og-cover.jpg";
+
 export const site = {
   name: "StartupHealer",
   legalName: "StartupHealer",

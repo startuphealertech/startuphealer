@@ -58,7 +58,7 @@ export default function LoginForm({ idPrefix = "lg", titleTag: Title = "h2", onD
   return (
     <>
       <div className="md-head lg-head">
-        <Image src="/images/logo.jpeg" alt="" width={64} height={34} />
+        <Image src="/images/logo-transparent.png" alt="" width={284} height={160} />
         <Title id={id("title")}>Welcome back</Title>
         <p>Log in to your {site.name} account.</p>
       </div>

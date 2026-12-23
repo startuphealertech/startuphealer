@@ -22,9 +22,7 @@ import ServicesTabs from "@/components/services/ServicesTabs";
 import ServiceOfferCard, { BestFor, DM_ICONS, GetStarted, ViewDetails } from "@/components/services/ServiceOfferCard";
 import ServicesFaq from "@/components/services/ServicesFaq";
 import Icon, { type IconName } from "@/components/site/Icon";
-import { LeafCluster } from "@/components/site/BrandLeaf";
 import LeafCard, { leafImage } from "@/components/services/LeafCard";
-import LeafSizer from "@/components/services/LeafSizer";
 
 // Title/description exactly as in the Services page content document. `absolute` skips the
 // site-wide "%s | StartupHealer" template, because the supplied title already ends with "| StartupHealer".
@@ -70,7 +68,7 @@ const CONSULT_LIST = [
   "We stay with you as you grow",
 ];
 
-// Funding: one wide leaf (its own leaf image) with the content on the left and a photo on the right.
+// Funding: one wide leaf-image card with the content on the left and a photo on the right.
 function FundingCard({ offer, detailsHref }: { offer: ServiceOffer; detailsHref: string }) {
   return (
     <LeafCard image={leafImage(offer.slug)} className="fund rv" id={`svc-${offer.slug}`}>
@@ -101,7 +99,7 @@ function FundingCard({ offer, detailsHref }: { offer: ServiceOffer; detailsHref:
   );
 }
 
-// Digital Marketing: its own leaf image (facing the Website leaf), listing its six service groups (editable in Admin → Homepage → Digital marketing).
+// Digital Marketing: its own card (facing the Website card), listing its six service groups (editable in Admin → Homepage → Digital marketing).
 function DigitalMarketingCard({ offer, groups, detailsHref }: { offer: ServiceOffer; groups: string[]; detailsHref: string }) {
   return (
     <LeafCard image={leafImage(offer.slug)} mirror className="dm rv" id={`svc-${offer.slug}`}>
@@ -175,7 +173,6 @@ export default async function ServicesPage() {
 
       {/* ---------- 3–6. SERVICE CATEGORIES (+ sticky tab bar) ---------- */}
       <div className="cat-scope">
-        <LeafSizer />
         <ServicesTabs tabs={serviceSections.map((s, i) => ({ id: s.id, title: s.title, icon: CATEGORY_ART[i].icon }))} />
         {serviceSections.map((sec, i) => {
           const num = `0${i + 1}`;
@@ -188,8 +185,6 @@ export default async function ServicesPage() {
           );
           return (
             <section key={sec.id} className={`cat-sec${sec.id === "raise-funds-and-grow" ? " cat-fund" : ""}`} id={sec.id} aria-labelledby={`h-${sec.id}`}>
-              {/* Logo-leaf decoration behind the section, a different arrangement per category. */}
-              <LeafCluster variant={(i + 1) as 1 | 2 | 3 | 4} />
               <div className="wrap">
                 <div className="cs-head only rv">{head}</div>
 
@@ -239,19 +234,19 @@ export default async function ServicesPage() {
             <Label num="08">FAQs</Label>
             <h2 id="faq-h">Frequently Asked Questions</h2>
             <p className="lead">Quick answers about our services, timelines and how we work.</p>
-            <div className="faq-card">
-              <span className="faq-ci">
-                <Icon name="chat" size={22} />
-              </span>
-              <b>Still have a question?</b>
-              <p>Book a free consultation and ask our startup expert directly.</p>
-              <ConsultationButton className="btn btn-p">
-                Book a Free Consultation <Icon name="arrow" size={17} />
-              </ConsultationButton>
-            </div>
           </div>
           <div className="faq-r">
             <ServicesFaq faqs={servicesFaqs} />
+          </div>
+          <div className="faq-card">
+            <span className="faq-ci">
+              <Icon name="chat" size={22} />
+            </span>
+            <b>Still have a question?</b>
+            <p>Book a free consultation and ask our startup expert directly.</p>
+            <ConsultationButton className="btn btn-p">
+              Book a Free Consultation <Icon name="arrow" size={17} />
+            </ConsultationButton>
           </div>
         </div>
       </section>

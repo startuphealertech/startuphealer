@@ -50,7 +50,7 @@ function FooterView({ c }: { c: Company }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="ft-logo-up" src={c.logoUrl} alt={`${c.name} logo`} height={38} loading="lazy" decoding="async" />
               ) : (
-                <Image src="/images/logo.jpeg" alt={`${c.name} logo`} width={73} height={38} />
+                <Image src="/images/logo-transparent.png" alt={`${c.name} logo`} width={284} height={160} />
               )}
               <span className="word">{c.name}</span>
             </Link>

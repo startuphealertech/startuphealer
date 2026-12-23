@@ -42,19 +42,19 @@ export default function FaqPage() {
             <Label>FAQs</Label>
             <h2 id="faq-h">Find Your Answer</h2>
             <p className="lead">Search or pick a topic to see the questions founders ask us most.</p>
-            <div className="faq-card">
-              <span className="faq-ci">
-                <Icon name="chat" size={22} />
-              </span>
-              <b>Still have a question?</b>
-              <p>Book a free consultation and ask our startup expert directly.</p>
-              <ConsultationButton className="btn btn-p">
-                Book a Free Consultation <Icon name="arrow" size={17} />
-              </ConsultationButton>
-            </div>
           </div>
           <div className="faq-r">
             <FaqList faqs={faqs} />
+          </div>
+          <div className="faq-card">
+            <span className="faq-ci">
+              <Icon name="chat" size={22} />
+            </span>
+            <b>Still have a question?</b>
+            <p>Book a free consultation and ask our startup expert directly.</p>
+            <ConsultationButton className="btn btn-p">
+              Book a Free Consultation <Icon name="arrow" size={17} />
+            </ConsultationButton>
           </div>
         </div>
       </section>

@@ -44,7 +44,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const Sidebar = (
     <nav className="flex h-full flex-col gap-1 p-4" aria-label="Admin">
       <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
-        <Image src="/images/logo.jpeg" alt="StartupHealer" width={120} height={62} className="h-10 w-auto rounded bg-white" />
+        <Image src="/images/logo.jpeg" alt="StartupHealer" width={120} height={62} loading="eager" className="h-10 w-auto rounded bg-white" />
         <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-xs font-semibold text-emerald-300">Admin</span>
       </Link>
       {nav.map(({ href, label, Icon }) => (

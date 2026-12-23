@@ -111,7 +111,7 @@ function Dropdown({ item, active, pathname }: { item: NavItem; active: boolean; 
 
 const Logo = ({ onClick, size = "lg" }: { onClick?: () => void; size?: "lg" | "sm" }) => (
   <Link className="logo" href="/" onClick={onClick} aria-label={`${site.name} home`}>
-    <Image src="/images/logo.jpeg" alt="StartupHealer logo" width={size === "lg" ? 84 : 73} height={size === "lg" ? 44 : 38} priority={size === "lg"} />
+    <Image src="/images/logo-transparent.png" alt="StartupHealer logo" width={284} height={160} priority={size === "lg"} />
     <span className="word">{site.name}</span>
   </Link>
 );

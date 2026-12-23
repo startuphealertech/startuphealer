@@ -124,9 +124,10 @@ export const defaultHomeContent: HomeContent = {
     primaryCta: "Talk to a Startup Expert",
     secondaryCta: "Explore Our Services",
     handwritten: "Your Idea. Our Support.",
-    // Photo of the approved design (Unsplash licence). The PDF asks for real team photos on the live site.
-    imageSrc: "/images/d1-hero-founder-team.jpg",
-    imageAlt: "A smiling founder working on a laptop with his team behind him",
+    // home-index-cutout.webp = public/images/home-index.jpeg with its baked-in checkerboard background made truly transparent,
+    // shown frameless on the hero background.
+    imageSrc: "/images/home-index-cutout.webp",
+    imageAlt: "Three smiling startup team members reviewing a business plan together on a laptop at a desk",
   },
   // PDF note: "Please check the numbers (500+, 95%, 4.9/5, 50+) are correct before publishing."
   numbers: [

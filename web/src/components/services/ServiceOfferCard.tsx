@@ -60,7 +60,7 @@ export function GetStarted({ offer, before }: { offer: ServiceOffer; before?: Re
   );
 }
 
-// One service on /services, written on its own leaf image (LeafCard): icon + number, title (links to /services/<slug>),
+// One service on /services, written on its own leaf-image card (LeafCard): icon + number, title (links to /services/<slug>),
 // description, "How we help", "Best for" and the View Details / Get Started buttons.
 export default function ServiceOfferCard({
   offer,

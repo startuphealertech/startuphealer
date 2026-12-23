@@ -1,11 +1,10 @@
 /**
- * Leaf-shaped service container (StartupHealer logo leaf) whose background is the service's own leaf image
- * (public/images/leaves/<service slug>.svg) with a soft green overlay; the whole service (title, description,
- * "How we help", "Best for", buttons) is written on the leaf in light text. Two opposite corners sweep in large
- * curves, the other two narrow to the leaf tip (top) and the stem end (bottom), with a short stem.
- * Styles: `.leaf-card` in components/site/site.css.
+ * Service container on /services: a card whose background is the service's own leaf image
+ * (public/images/leaves/<service slug>.svg, ~6 KB each), with two large rounded corners and two narrow ones; the
+ * whole service (title, description, "How we help", "Best for", buttons) is written on it.
+ * Styles: `.leaf-card` in components/site/site.css. Only the nine /services offer cards use this.
  *
- * - `mirror`: flips the leaf and its image (tip top-left, stem bottom-right), so neighbouring leaves face each other.
+ * - `mirror`: swaps which corners are rounded (and flips the image), so neighbouring cards face each other.
  */
 export const leafImage = (slug: string) => `/images/leaves/${slug}.svg`;
 
@@ -30,7 +29,6 @@ export default function LeafCard({
   return (
     <Tag className={cls} style={{ ...style, "--leaf-img": `url("${image}")` } as React.CSSProperties} {...rest}>
       {children}
-      <span className="leaf-stem" aria-hidden="true" />
     </Tag>
   );
 }
