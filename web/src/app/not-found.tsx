@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import SiteShell from "@/components/site/SiteShell";
 import Icon from "@/components/site/Icon";
@@ -10,13 +9,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-// 404 inside the site chrome of the approved design (header, footer, leaf background).
+// 404 inside the site chrome of the approved design (header, footer, soft page background).
 export default function NotFound() {
   return (
     <SiteShell>
       <section className="sec nf">
         <div className="wrap nf-in">
-          <Image src="/images/leaf.png" alt="" width={200} height={150} aria-hidden />
           <p className="nf-code gt">404</p>
           <h1>Oops! Page Not Found</h1>
           <p className="lead">The page you&apos;re looking for seems to have taken a detour. Don&apos;t worry, we&apos;ll help you get back on track!</p>

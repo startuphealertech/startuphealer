@@ -52,7 +52,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Files in public/images keep fixed names (no content hash), so cache for a day and refresh in the background
+      // instead of marking them immutable. next/image responses and /_next/static assets have their own caching.
+      { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    ];
   },
 };
 

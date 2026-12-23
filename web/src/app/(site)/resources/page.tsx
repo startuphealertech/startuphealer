@@ -115,22 +115,22 @@ export default function ResourcesPage() {
             <Label num="03">{faqsSection.label}</Label>
             <h2 id="faqs-h">{faqsSection.heading}</h2>
             <p className="lead">{faqsSection.text}</p>
-            <div className="faq-card">
-              <span className="faq-ci">
-                <Icon name="chat" size={22} />
-              </span>
-              <b>Still have a question?</b>
-              <p>Book a free consultation and ask our startup expert directly.</p>
-              <ConsultationButton className="btn btn-p">
-                Book a Free Consultation <Icon name="arrow" size={17} />
-              </ConsultationButton>
-            </div>
           </div>
           <div className="faq-r">
             <ServicesFaq faqs={servicesFaqs} />
             <Link className="btn btn-s rs-all" href="/faq">
               More answers on the FAQ page ({faqs.length}) <Icon name="arrow" size={17} />
             </Link>
+          </div>
+          <div className="faq-card">
+            <span className="faq-ci">
+              <Icon name="chat" size={22} />
+            </span>
+            <b>Still have a question?</b>
+            <p>Book a free consultation and ask our startup expert directly.</p>
+            <ConsultationButton className="btn btn-p">
+              Book a Free Consultation <Icon name="arrow" size={17} />
+            </ConsultationButton>
           </div>
         </div>
       </section>

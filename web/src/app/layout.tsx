@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { manrope } from "@/components/ui/fonts";
-import { SITE_URL, site } from "@/data/site";
+import { OG_IMAGE, SITE_URL, site } from "@/data/site";
 import { AuthProvider } from "@/components/AuthProvider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -36,13 +36,13 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: "StartupHealer — We Don't Just Consult, We Care",
     description: site.description,
-    images: [{ url: "/images/logo.jpeg", width: 773, height: 405, alt: "StartupHealer" }],
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "StartupHealer" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "StartupHealer — We Don't Just Consult, We Care",
     description: site.description,
-    images: ["/images/logo.jpeg"],
+    images: [OG_IMAGE],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION

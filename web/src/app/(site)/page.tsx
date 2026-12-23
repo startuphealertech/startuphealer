@@ -7,7 +7,7 @@ import { serviceSections } from "@/data/servicesPage";
 import { getHomeContent } from "@/lib/homeContent";
 import { getPartners } from "@/lib/partners";
 import { partnerInitials } from "@/lib/partnerInitials";
-import { GradientText, Label, SectionHead } from "@/components/ui/Sections";
+import { CertificateCube, GradientText, Label, SectionHead } from "@/components/ui/Sections";
 import ContentImage from "@/components/ui/ContentImage";
 import CountUp from "@/components/home/CountUp";
 import TeamSection from "@/components/home/TeamSection";
@@ -37,7 +37,7 @@ const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 // Home page of the approved design. All text, numbers, images, team members and partners come from
 // Admin → Homepage (MongoDB), falling back to the defaults in src/data/home.ts.
-// Sections: Hero → Numbers → Business Journey → Our Services → Why StartupHealer → Team → Partners.
+// Sections: Hero → Numbers → Business Journey → 3D cube → Our Services → Why StartupHealer → Team → Partners.
 export default async function HomePage() {
   const content = await getHomeContent();
   const { hero, numbers, journey, services, why, team, partners } = content;
@@ -71,8 +71,20 @@ export default async function HomePage() {
             {hero.handwritten && <p className="hand">{hero.handwritten}</p>}
           </div>
           <div className="hero-vis rv">
+            {/* Animated backdrop behind the cut-out photo: brand glow, slow gradient ring, floating orbs and dots (site.css "hero backdrop"). */}
+            <div className="hv-bg" aria-hidden="true">
+              <span className="hv-glow" />
+              <span className="hv-ring" />
+              <span className="hv-orb o1" />
+              <span className="hv-orb o2" />
+              <span className="hv-orb o3" />
+              <span className="hv-dot d1" />
+              <span className="hv-dot d2" />
+              <span className="hv-dot d3" />
+              <span className="hv-plus" />
+            </div>
             <figure className="hero-photo">
-              <ContentImage src={hero.imageSrc} alt={hero.imageAlt} width={1100} height={1122} priority sizes="(max-width: 980px) 560px, 540px" />
+              <ContentImage src={hero.imageSrc} alt={hero.imageAlt} width={1536} height={1024} priority sizes="(max-width: 980px) 560px, 540px" />
             </figure>
             <div className="fc fc-plan" aria-hidden="true">
               <p className="fc-k">Your roadmap · example</p>
@@ -141,6 +153,11 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ---------- 3D CERTIFICATE CUBE (transition between 01 Business Journey and 02 Our Services) ---------- */}
+      {/* The negative margin absorbs section 01's own bottom padding (--sp), so the cube is centred between the journey cards
+          and the start of section 02 at every breakpoint. Padding stays equal top/bottom: the cube's shadow relies on it. */}
+      <CertificateCube className="-mt-[var(--sp)] px-4 py-[96px] sm:py-[108px]" />
 
       {/* ---------- OUR SERVICES (four equal cards) ---------- */}
       <section className="sec hsvc" id="services" aria-labelledby="services-h">

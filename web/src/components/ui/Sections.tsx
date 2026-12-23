@@ -90,7 +90,6 @@ export function PageBanner({
     <section className="pb" aria-label="Page banner">
       <div className="pb-frame">
         <Image className="pb-img" src={image} alt={imageAlt} width={1600} height={1067} sizes="(max-width: 980px) 50vw, 62vw" priority />
-        <Image className="pb-leaf" src="/images/leaf.png" alt="" width={460} height={345} loading="eager" aria-hidden />
         <div className="wrap pb-in">
           <nav className="crumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -126,7 +125,7 @@ export function PageBannerSkeleton() {
   );
 }
 
-/** Closing call-to-action: green gradient panel with two leaves; optional label and white checklist card. */
+/** Closing call-to-action: green gradient panel; optional label and white checklist card. */
 export function CtaPanel({
   id,
   num,
@@ -149,8 +148,6 @@ export function CtaPanel({
     <section className="sec fcta" id={id}>
       <div className="wrap">
         <div className={`fc-panel rv${list ? "" : " slim"}`}>
-          <Image className="fc-leaf l1" src="/images/leaf.png" alt="" width={256} height={192} aria-hidden />
-          <Image className="fc-leaf l2" src="/images/leaf.png" alt="" width={256} height={192} aria-hidden />
           <div className="fc-txt">
             {label && (
               <Label num={num} light>
@@ -234,6 +231,36 @@ export function Initials({ name, className = "" }: { name: string; className?: s
   return (
     <div className={`flex items-center justify-center rounded-full bg-brand-gradient font-bold text-white ${className}`} aria-hidden>
       {initialsOf(name)}
+    </div>
+  );
+}
+
+// 3D certificate cube — restored from origin/main (6f84a61, components/ui/Sections.tsx). Styles: .cube / .cube-scene--full
+// in components/site/site.css. Six faces: the four sides (Startup India, MSME, GST, ISO 9001) plus Trademark (top) and Funding (bottom).
+// Each face is a link to the page of the service it names.
+const CUBE_FACES = [
+  ["front", "Startup India", "startup-india-certificate"],
+  ["back", "MSME", "msme-certificate"],
+  ["right", "GST", "gst-registration"],
+  ["left", "ISO 9001", "iso-9001-certification"],
+  ["top", "Trademark", "trademark-registration"],
+  ["bottom", "Funding", "funding-investment-support"],
+] as const;
+
+export function CertificateCube({ className = "px-4 py-16 sm:py-20" }: { className?: string }) {
+  return (
+    <div
+      className={`cube-scene cube-scene--full flex justify-center ${className}`}
+      role="group"
+      aria-label="Certifications we help with"
+    >
+      <div className="cube">
+        {CUBE_FACES.map(([face, label, slug]) => (
+          <Link key={face} className={`face ${face}`} href={`/services/${slug}`} draggable={false}>
+            {label}
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

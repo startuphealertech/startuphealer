@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,7 +10,8 @@ import { services } from "@/data/services";
 const STORAGE_KEY = "sh_lead_magnet";
 const SNOOZE_DAYS = 3;
 const DELAY_MS = 12000;
-const HIDDEN_ON = ["/admin", "/login", "/register", "/profile", "/resources"];
+// /contact: visitors there are already getting in touch, so the popup would only get in the way of the form.
+const HIDDEN_ON = ["/admin", "/login", "/register", "/profile", "/resources", "/contact"];
 
 const RESOURCE = "Startup Compliance & Funding Checklist 2026";
 
@@ -43,6 +43,8 @@ export default function LeadMagnetPopup() {
   const show = useCallback(() => {
     if (shown.current) return;
     if (document.body.dataset.modalOpen) return; // another dialog (e.g. consultation popup) is open — try again later
+    // Someone typing into a form (service enquiry, consultation …) is not interrupted; a later scroll or timer tries again.
+    if (document.activeElement?.closest("input, textarea, select")) return;
     const st = readState();
     if (st.submitted || (st.snoozedUntil && st.snoozedUntil > Date.now())) return;
     shown.current = true;
@@ -135,7 +137,6 @@ export default function LeadMagnetPopup() {
         </button>
         <div className="grid sm:grid-cols-5">
           <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-6 text-white sm:col-span-2 sm:flex">
-            <Image src="/images/leaf.png" alt="" width={300} height={225} className="pointer-events-none absolute -bottom-10 -right-14 w-64 opacity-30" />
             <FaGift size={34} />
             <div>
               <p className="text-sm font-semibold uppercase tracking-wider text-white/80">Free Download</p>

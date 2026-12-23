@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL, mapsLink, site } from "@/data/site";
+import { OG_IMAGE, SITE_URL, mapsLink, site } from "@/data/site";
 
 type PageSeo = {
   title: string;
@@ -23,13 +23,13 @@ export function pageMetadata({ title, description, path, keywords, noindex }: Pa
       description,
       siteName: site.name,
       locale: "en_IN",
-      images: [{ url: "/images/logo.jpeg", width: 773, height: 405, alt: site.name }],
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: site.name }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ${site.name}`,
       description,
-      images: ["/images/logo.jpeg"],
+      images: [OG_IMAGE],
     },
     robots: noindex ? { index: false, follow: false } : undefined,
   };
@@ -41,8 +41,8 @@ export const organizationJsonLd = {
   "@id": `${SITE_URL}/#organization`,
   name: site.name,
   url: SITE_URL,
-  logo: `${SITE_URL}/images/logo.jpeg`,
-  image: `${SITE_URL}/images/logo.jpeg`,
+  logo: `${SITE_URL}/images/logo-transparent.png`,
+  image: `${SITE_URL}${OG_IMAGE}`,
   description: site.description,
   email: site.email,
   telephone: site.phone,
